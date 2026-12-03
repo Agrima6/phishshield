@@ -29,7 +29,9 @@ async function fetcher<T>(url: string, options: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     const errorBody = await response.json().catch(() => ({}));
-    throw new Error(errorBody.error || `HTTP error ${response.status}`);
+    const err = new Error(errorBody.error || `HTTP error ${response.status}`) as Error & { status?: number };
+    err.status = response.status;
+    throw err;
   }
 
   return response.json() as Promise<T>;

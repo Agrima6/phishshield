@@ -157,8 +157,14 @@ export default function DashboardLayout({
   // this dashboard shell while every data call underneath silently 401s.
   useEffect(() => {
     if (loading || !isLoggedIn) return;
-    api.auth.me().catch(() => {
-      logout();
+    api.auth.me().catch((err: any) => {
+      // Only an actual 401/403 means the session itself is invalid. A
+      // network failure (backend unreachable/restarting) throws without a
+      // status - logging the user out for that would kick them out of a
+      // perfectly valid session just because of a transient connectivity blip.
+      if (err?.status === 401 || err?.status === 403) {
+        logout();
+      }
     });
   }, [isLoggedIn, loading]);
 
