@@ -504,6 +504,13 @@ export const api = {
       remove: async (id: string) => {
         return fetcher<any>(`/api/admin/tenants/${id}`, { method: 'DELETE' });
       },
+      // Super-admin drill-down: a specific tenant campaign's result + the
+      // per-recipient (employee) open/click outcome.
+      campaignRecipients: async (tenantId: string, campaignId: string) => {
+        return fetcher<{ campaign: any; recipients: any[] }>(
+          `/api/admin/tenants/${tenantId}/campaigns/${campaignId}/recipients`
+        );
+      },
     },
     allowlist: {
       list: async () => {
