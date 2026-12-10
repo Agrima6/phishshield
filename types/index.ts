@@ -51,6 +51,7 @@ export interface Campaign {
   sentCount: number;
   openedCount: number;
   clickedCount: number;
+  submittedCount?: number;
   createdAt: string;
 }
 

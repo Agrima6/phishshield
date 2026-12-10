@@ -158,6 +158,7 @@ export function mapBackendToCampaign(backend: any): Campaign {
     sentCount: backend.total_sent || 0,
     openedCount: backend.total_opened || 0,
     clickedCount: backend.total_clicked || 0,
+    submittedCount: backend.total_submitted || 0,
     createdAt: backend.created_at || new Date().toISOString(),
   };
 }

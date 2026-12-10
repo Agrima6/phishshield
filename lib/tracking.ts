@@ -9,10 +9,13 @@
  * derivation is monotonic: clicked > opened > sent, never downgrading.
  */
 
-export type RecipientDisplayStatus = 'clicked' | 'opened' | 'sent' | 'failed' | 'pending';
+export type RecipientDisplayStatus = 'submitted' | 'clicked' | 'opened' | 'sent' | 'failed' | 'pending';
 
 export function recipientDisplayStatus(r: any): RecipientDisplayStatus {
   if (r?.status === 'failed') return 'failed';
+  // Submitting the landing-page form (e.g. entering a mobile number) is the
+  // strongest signal and implies a click; show it ahead of 'clicked'.
+  if (r?.submitted_at || (r?.submit_count ?? 0) > 0) return 'submitted';
   if (r?.clicked_at || (r?.click_count ?? 0) > 0) return 'clicked';
   if (r?.opened_at || r?.status === 'opened') return 'opened';
   if (r?.status === 'sent') return 'sent';

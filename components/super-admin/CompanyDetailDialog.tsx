@@ -306,6 +306,10 @@ function CampaignResult({ campaign, recipients, loading, filter, setFilter, onBa
   const sent = num(campaign?.total_sent);
   const clicked = num(campaign?.total_clicked);
   const opened = Math.max(num(campaign?.total_opened), clicked);
+  const submitted = Math.max(
+    num(campaign?.total_submitted),
+    recipients.filter((r) => !!r.submitted_at || num(r.submit_count) > 0).length,
+  );
   const notOpened = Math.max(sent - opened, 0);
 
   const q = filter.trim().toLowerCase();
@@ -326,10 +330,11 @@ function CampaignResult({ campaign, recipients, loading, filter, setFilter, onBa
       </div>
 
       {/* Broad result summary */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <Stat icon={<Mails className="h-3.5 w-3.5 shrink-0" />} label="Sent" value={sent} />
         <Stat icon={<Eye className="h-3.5 w-3.5 shrink-0" />} label="Opened" value={opened} sub={`${pct(opened, sent)}% open rate`} tone="#d97706" />
         <Stat icon={<MousePointerClick className="h-3.5 w-3.5 shrink-0" />} label="Clicked" value={clicked} sub={`${pct(clicked, sent)}% click rate`} tone="#dc2626" />
+        <Stat icon={<Phone className="h-3.5 w-3.5 shrink-0" />} label="Entered number" value={submitted} sub={`${pct(submitted, sent)}% of sent`} tone="#b91c1c" />
         <Stat icon={<Inbox className="h-3.5 w-3.5 shrink-0" />} label="Not opened" value={notOpened} sub={`${pct(notOpened, sent)}% of sent`} tone="#64748b" />
       </div>
 
@@ -352,7 +357,8 @@ function CampaignResult({ campaign, recipients, loading, filter, setFilter, onBa
         ) : (
           <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 max-h-72 overflow-y-auto">
             {rows.map((r: any) => {
-              const didClick = !!r.clicked_at || num(r.click_count) > 0;
+              const didSubmit = !!r.submitted_at || num(r.submit_count) > 0;
+              const didClick = didSubmit || !!r.clicked_at || num(r.click_count) > 0;
               const didOpen = didClick || !!r.opened_at || num(r.open_count) > 0;
               return (
                 <div key={r.id || r.email} className="flex items-center gap-3 px-3 py-2.5">
@@ -365,6 +371,7 @@ function CampaignResult({ campaign, recipients, loading, filter, setFilter, onBa
                   <div className="flex items-center gap-1.5 shrink-0">
                     <Badge variant={didOpen ? 'warning' : 'secondary'} className="text-[10px] gap-1"><Eye className="h-3 w-3" />{didOpen ? 'Opened' : 'No open'}</Badge>
                     <Badge variant={didClick ? 'danger' : 'secondary'} className="text-[10px] gap-1"><MousePointerClick className="h-3 w-3" />{didClick ? 'Clicked' : 'No click'}</Badge>
+                    {didSubmit && <Badge variant="danger" className="text-[10px] gap-1"><Phone className="h-3 w-3" />Entered number</Badge>}
                   </div>
                 </div>
               );

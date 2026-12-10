@@ -340,6 +340,7 @@ export default function CampaignsPage() {
     };
     const headers = [
       'Name', 'Email', 'Status', 'Opened At', 'Open Count', 'Clicked At', 'Click Count',
+      'Entered Number At', 'Submit Count',
       'Device', 'OS', 'Browser', 'Click IP', 'Open IP', 'Open via proxy',
       'City', 'Region', 'Country', 'Latitude', 'Longitude', 'ISP', 'Reverse DNS',
     ];
@@ -350,6 +351,7 @@ export default function CampaignsPage() {
         r.name || '', r.email || '', recipientDisplayStatus(r),
         r.opened_at ? new Date(r.opened_at).toISOString() : '', r.open_count || 0,
         r.clicked_at ? new Date(r.clicked_at).toISOString() : '', r.click_count || 0,
+        r.submitted_at ? new Date(r.submitted_at).toISOString() : '', r.submit_count || 0,
         env.device, env.os, env.browser, env.clickIp, env.openIp, env.openViaProxy ? 'yes' : 'no',
         g?.city || '', g?.region || '', g?.country || '',
         g?.lat ?? '', g?.lon ?? '', g?.isp || '', g?.hostname || '',
@@ -399,6 +401,10 @@ export default function CampaignsPage() {
       const sent = reportCampaign.sentCount || reportCampaign.sent_count || 0;
       const clicked = reportCampaign.clickedCount || reportCampaign.clicked_count || 0;
       const opened = Math.max(reportCampaign.openedCount || reportCampaign.opened_count || 0, clicked);
+      const submitted = Math.max(
+        reportCampaign.submittedCount || reportCampaign.total_submitted || 0,
+        reportRecipients.filter((r: any) => r.submitted_at).length,
+      );
       const openRate = sent ? Math.round((opened / sent) * 100) : 0;
       const clickRate = sent ? Math.round((clicked / sent) * 100) : 0;
       const ctr = opened ? Math.round((clicked / opened) * 100) : 0;
@@ -513,12 +519,13 @@ export default function CampaignsPage() {
 
       // Stat tiles to the right of the gauge
       const tileX0 = M + 160;
-      const tw = (pageW - M - tileX0 - tg * 2) / 3;
+      const tw = (pageW - M - tileX0 - tg * 3) / 4;
       const tileY = 158, th = 92;
       const tiles: [string, string, [number, number, number], [number, number, number]][] = [
         ['Emails sent', String(sent), ink, [248, 250, 252]],
         ['Opened', String(opened), orange, [255, 247, 237]],
         ['Clicked', String(clicked), red, [254, 242, 242]],
+        ['Entered number', String(submitted), [185, 28, 28], [254, 242, 242]],
       ];
       tiles.forEach((t, i) => {
         const x = tileX0 + i * (tw + tg);
@@ -544,6 +551,7 @@ export default function CampaignsPage() {
         ['Sent', sent, brandCol],
         ['Opened', opened, orange],
         ['Clicked', clicked, red],
+        ['Entered number', submitted, [185, 28, 28]],
       ];
       funnelRows.forEach(([label, val, col]) => {
         doc.setTextColor(...ink); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
@@ -631,6 +639,7 @@ export default function CampaignsPage() {
           recipientDisplayStatus(r),
           r.opened_at ? new Date(r.opened_at).toLocaleString() : '-',
           r.clicked_at ? new Date(r.clicked_at).toLocaleString() : '-',
+          r.submitted_at ? new Date(r.submitted_at).toLocaleString() : '-',
           [env.device, env.os, env.browser].filter(Boolean).join(' · ') || '-',
           env.clickIp || env.openIp || '-',
           place || '-',
@@ -639,8 +648,8 @@ export default function CampaignsPage() {
 
       autoTable(doc, {
         startY: 60,
-        head: [['Recipient', 'Status', 'Opened', 'Clicked', 'Device', 'IP', 'Location']],
-        body: tableBody.length ? tableBody : [['No recipients on this campaign.', '', '', '', '', '', '']],
+        head: [['Recipient', 'Status', 'Opened', 'Clicked', 'Entered number', 'Device', 'IP', 'Location']],
+        body: tableBody.length ? tableBody : [['No recipients on this campaign.', '', '', '', '', '', '', '']],
         margin: { left: M, right: M, bottom: 44 },
         styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 4, textColor: [30, 41, 59], lineColor: line, lineWidth: 0.5, valign: 'middle' },
         headStyles: { fillColor: brandCol, textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
@@ -650,7 +659,7 @@ export default function CampaignsPage() {
           if (data.section === 'body' && data.column.index === 1) {
             const v = String(data.cell.raw);
             data.cell.styles.fontStyle = 'bold';
-            if (v === 'clicked' || v === 'failed') data.cell.styles.textColor = red;
+            if (v === 'submitted' || v === 'clicked' || v === 'failed') data.cell.styles.textColor = red;
             else if (v === 'opened') data.cell.styles.textColor = orange;
             else data.cell.styles.textColor = sub;
           }
@@ -1493,17 +1502,25 @@ export default function CampaignsPage() {
             // fewer opens than clicks - the max() only guards against
             // stale cached counts from before that rule existed.
             const opened = Math.max(reportCampaign.openedCount || reportCampaign.opened_count || 0, clicked);
+            // "Submitted" = reached the landing page's final step (e.g. entered
+            // a mobile number). Prefer the campaign aggregate; fall back to
+            // counting the loaded recipient rows. Submitting implies a click.
+            const submitted = Math.max(
+              reportCampaign.submittedCount || reportCampaign.total_submitted || 0,
+              reportRecipients.filter((r: any) => r.submitted_at).length,
+            );
             const funnel = [
               { stage: 'Sent', value: sent, fill: '#7a1220' },
               { stage: 'Opened', value: opened, fill: '#f59e0b' },
               { stage: 'Clicked', value: clicked, fill: '#ef4444' },
+              { stage: 'Entered number', value: submitted, fill: '#b91c1c' },
             ];
             const openRate = sent > 0 ? Math.round((opened / sent) * 100) : 0;
             const clickRate = sent > 0 ? Math.round((clicked / sent) * 100) : 0;
-            const clickThrough = opened > 0 ? Math.round((clicked / opened) * 100) : 0;
+            const submitRate = sent > 0 ? Math.round((submitted / sent) * 100) : 0;
             return (
               <div className="space-y-4">
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 text-center">
+                <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-center">
                   <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
                     <div className="text-xl font-bold text-slate-900">{sent}</div>
                     <div className="text-[10px] text-slate-600 font-semibold">Sent</div>
@@ -1516,6 +1533,10 @@ export default function CampaignsPage() {
                     <div className="text-xl font-bold text-destructive">{clicked}</div>
                     <div className="text-[10px] text-slate-600 font-semibold">Clicked</div>
                   </div>
+                  <div className="p-3 bg-red-50/60 rounded-lg border border-red-200">
+                    <div className="text-xl font-bold text-red-700">{submitted}</div>
+                    <div className="text-[10px] text-slate-600 font-semibold">Entered number</div>
+                  </div>
                   <div className="p-3 bg-amber-50/40 rounded-lg border border-amber-100">
                     <div className="text-xl font-bold text-amber-600">{openRate}%</div>
                     <div className="text-[10px] text-slate-600 font-semibold">Open rate</div>
@@ -1524,9 +1545,9 @@ export default function CampaignsPage() {
                     <div className="text-xl font-bold text-destructive">{clickRate}%</div>
                     <div className="text-[10px] text-slate-600 font-semibold">Click rate</div>
                   </div>
-                  <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                    <div className="text-xl font-bold text-slate-900">{clickThrough}%</div>
-                    <div className="text-[10px] text-slate-600 font-semibold">Clicked / opened</div>
+                  <div className="p-3 bg-red-50/40 rounded-lg border border-red-100">
+                    <div className="text-xl font-bold text-red-700">{submitRate}%</div>
+                    <div className="text-[10px] text-slate-600 font-semibold">Submit rate</div>
                   </div>
                 </div>
 
@@ -1581,6 +1602,7 @@ export default function CampaignsPage() {
                           <TableHead>Status</TableHead>
                           <TableHead>Opened</TableHead>
                           <TableHead>Clicked</TableHead>
+                          <TableHead>Entered number</TableHead>
                           <TableHead>Device</TableHead>
                           <TableHead>IP address</TableHead>
                           <TableHead>Location (approx.)</TableHead>
@@ -1589,13 +1611,13 @@ export default function CampaignsPage() {
                       <TableBody>
                         {reportLoading ? (
                           <TableRow>
-                            <TableCell colSpan={7} className="text-center py-6 text-slate-400 text-xs">
+                            <TableCell colSpan={8} className="text-center py-6 text-slate-400 text-xs">
                               Loading recipients...
                             </TableCell>
                           </TableRow>
                         ) : reportRecipients.length === 0 ? (
                           <TableRow>
-                            <TableCell colSpan={7} className="text-center py-6 text-slate-400 text-xs">
+                            <TableCell colSpan={8} className="text-center py-6 text-slate-400 text-xs">
                               No recipients on this campaign.
                             </TableCell>
                           </TableRow>
@@ -1605,6 +1627,7 @@ export default function CampaignsPage() {
                             const env = recipientEnvironment(r);
                             const openCount = r.open_count || 0;
                             const clickCount = r.click_count || 0;
+                            const submitCount = r.submit_count || 0;
                             return (
                             <TableRow key={r._id || r.id || idx}>
                               <TableCell>
@@ -1614,7 +1637,7 @@ export default function CampaignsPage() {
                                 )}
                               </TableCell>
                               <TableCell>
-                                <Badge variant={status === 'clicked' || status === 'failed' ? 'danger' : status === 'opened' ? 'warning' : 'secondary'}>
+                                <Badge variant={status === 'submitted' || status === 'clicked' || status === 'failed' ? 'danger' : status === 'opened' ? 'warning' : 'secondary'}>
                                   {status}
                                 </Badge>
                               </TableCell>
@@ -1630,6 +1653,19 @@ export default function CampaignsPage() {
                                 {r.clicked_at ? new Date(r.clicked_at).toLocaleString() : '-'}
                                 {clickCount > 0 && (
                                   <div className="text-[10px] text-slate-500">{clickCount}× clicked</div>
+                                )}
+                              </TableCell>
+                              <TableCell className="text-xs">
+                                {r.submitted_at ? (
+                                  <>
+                                    <Badge variant="danger">Submitted</Badge>
+                                    <div className="text-[10px] text-slate-500 mt-0.5">
+                                      {new Date(r.submitted_at).toLocaleString()}
+                                      {submitCount > 1 ? ` · ${submitCount}×` : ''}
+                                    </div>
+                                  </>
+                                ) : (
+                                  <span className="text-slate-400">-</span>
                                 )}
                               </TableCell>
                               <TableCell className="text-xs text-slate-700">
