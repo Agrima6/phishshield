@@ -527,6 +527,14 @@ export const api = {
         return fetcher<any>(`/api/admin/allowlist/${id}`, { method: 'DELETE' });
       },
     },
+    // Super-admin only: latest cybersecurity headlines for the dashboard.
+    news: async (refresh = false) => {
+      return fetcher<{
+        items: { title: string; link: string; source: string; published: string }[];
+        fetched_at: number;
+        sources: string[];
+      }>(`/api/admin/news${refresh ? '?refresh=1' : ''}`);
+    },
   },
 
   templates: {

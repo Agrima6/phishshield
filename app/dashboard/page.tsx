@@ -15,7 +15,9 @@ import {
   CheckCircle2,
   XCircle,
   Mail,
-  KeyRound
+  KeyRound,
+  Newspaper,
+  ExternalLink
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -66,6 +68,13 @@ export default function OverviewPage() {
   const [loading, setLoading] = useState(true);
   const [pendingRegs, setPendingRegs] = useState<any[]>([]);
 
+  // Super-admin only: cybersecurity news feed.
+  const [cyberNews, setCyberNews] = useState<{ title: string; link: string; source: string; published: string }[]>([]);
+  const [newsSources, setNewsSources] = useState<string[]>([]);
+  const [newsLoading, setNewsLoading] = useState(true);
+  const [newsRefreshing, setNewsRefreshing] = useState(false);
+  const [newsFetchedAt, setNewsFetchedAt] = useState<number>(0);
+
   // Report popup + delete confirm for the Active Simulations table
   const [reportCampaign, setReportCampaign] = useState<any | null>(null);
   const [reportRecipients, setReportRecipients] = useState<any[]>([]);
@@ -114,6 +123,27 @@ export default function OverviewPage() {
     load();
     const t = setInterval(load, 60000);
     return () => { active = false; clearInterval(t); };
+  }, [loginTenant]);
+
+  // Super admin: cybersecurity news feed for the dashboard.
+  const loadNews = async (force = false) => {
+    if (force) setNewsRefreshing(true);
+    try {
+      const res = await api.admin.news(force);
+      setCyberNews(res.items || []);
+      setNewsSources(res.sources || []);
+      setNewsFetchedAt(res.fetched_at || 0);
+    } catch {
+      /* non-super-admin or unreachable - widget stays hidden/empty */
+    } finally {
+      setNewsLoading(false);
+      setNewsRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    if (loginTenant !== 'default') return;
+    loadNews();
   }, [loginTenant]);
 
   // Computed client-side only (after mount) to avoid an SSR/client hydration
@@ -340,6 +370,81 @@ export default function OverviewPage() {
                 <Button size="sm">Review now</Button>
               </Link>
             </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Super admin: live cybersecurity news feed */}
+      {loginTenant === 'default' && (
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-white shadow-sm">
+                <Newspaper className="h-4 w-4" />
+              </div>
+              <div>
+                <CardTitle>Cybersecurity News</CardTitle>
+                <CardDescription>
+                  Latest threat intelligence headlines
+                  {newsFetchedAt > 0 && (
+                    <> · updated {timeAgo(new Date(newsFetchedAt * 1000).toISOString())}</>
+                  )}
+                </CardDescription>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-slate-400 hover:text-primary"
+              title="Refresh news"
+              onClick={() => loadNews(true)}
+              disabled={newsRefreshing}
+            >
+              <RefreshCw className={`h-4 w-4 ${newsRefreshing ? 'animate-spin' : ''}`} />
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {newsLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="h-16 rounded-lg bg-slate-100 animate-pulse" />
+                ))}
+              </div>
+            ) : cyberNews.length === 0 ? (
+              <p className="text-xs text-slate-400 py-6 text-center">
+                Couldn&apos;t load news right now. Try refreshing in a moment.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {cyberNews.slice(0, 10).map((item, idx) => (
+                  <a
+                    key={idx}
+                    href={item.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-xs font-semibold text-slate-800 leading-snug line-clamp-2 group-hover:text-indigo-700">
+                        {item.title}
+                      </h4>
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <Badge variant="secondary" className="text-[10px]">{item.source}</Badge>
+                        {item.published && (
+                          <span className="text-[10px] text-slate-400">{timeAgo(item.published)}</span>
+                        )}
+                      </div>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 text-slate-300 group-hover:text-indigo-500 shrink-0 mt-0.5" />
+                  </a>
+                ))}
+              </div>
+            )}
+            {newsSources.length > 0 && (
+              <p className="text-[10px] text-slate-400 mt-3">
+                Sources: {newsSources.join(' · ')} · refreshed automatically twice a day
+              </p>
+            )}
           </CardContent>
         </Card>
       )}
