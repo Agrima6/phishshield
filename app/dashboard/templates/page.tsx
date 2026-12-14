@@ -36,10 +36,13 @@ const THEME_OPTIONS = [
   'Seasonal & Awareness',
 ];
 
+// Templates in the library may carry a numbered prefix (e.g. "10. Advanced &
+// Department-Specific"); show and filter on the clean category label only.
+const cleanCategory = (theme: string) => (theme || '').replace(/^\s*\d+\.\s*/, '').trim();
+
 export default function TemplatesPage() {
   const [templates, setTemplates] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [themeFilter, setThemeFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   
@@ -294,12 +297,16 @@ export default function TemplatesPage() {
 
   const renderPreviewHtml = renderTemplateEmailHtml;
 
+  // One clean category axis, built from the templates actually present.
+  const categoryOptions = Array.from(
+    new Set(templates.map((t) => cleanCategory(t.theme)).filter(Boolean))
+  ).sort();
+
   const filteredTemplates = templates.filter((t) => {
     const matchesSearch = t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           t.subject.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = categoryFilter === 'all' ? true : t.category === categoryFilter;
-    const matchesTheme = themeFilter === 'all' ? true : t.theme === themeFilter;
-    return matchesSearch && matchesCategory && matchesTheme;
+    const matchesTheme = themeFilter === 'all' ? true : cleanCategory(t.theme) === themeFilter;
+    return matchesSearch && matchesTheme;
   });
 
   const getThumbnailElement = (thumbnail: string) => {
@@ -347,30 +354,16 @@ export default function TemplatesPage() {
           </div>
 
           <div className="flex items-center gap-1.5 w-full md:w-auto text-xs font-semibold">
-            <span className="text-slate-500 shrink-0">Theme:</span>
+            <span className="text-slate-500 shrink-0">Category:</span>
             <Select
               value={themeFilter}
               onChange={(e) => setThemeFilter(e.target.value)}
-              className="w-48"
+              className="w-56"
             >
-              <option value="all">All themes</option>
-              {THEME_OPTIONS.map((theme) => (
-                <option key={theme} value={theme}>{theme}</option>
+              <option value="all">All categories</option>
+              {categoryOptions.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
               ))}
-            </Select>
-          </div>
-
-          <div className="flex items-center gap-1.5 w-full md:w-auto text-xs font-semibold">
-            <span className="text-slate-500 shrink-0">Delivery Type:</span>
-            <Select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-48"
-            >
-              <option value="all">All types</option>
-              <option value="credential-harvester">Credential Harvester</option>
-              <option value="link-click">Link Click</option>
-              <option value="malicious-attachment">Malicious Attachment</option>
             </Select>
           </div>
         </CardContent>
@@ -409,7 +402,7 @@ export default function TemplatesPage() {
                 <CardTitle className="text-sm font-bold text-slate-800 mt-2 truncate">{temp.name}</CardTitle>
                 {temp.theme && (
                   <span className="inline-block w-fit text-[10px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full mt-1">
-                    {temp.theme}
+                    {cleanCategory(temp.theme)}
                   </span>
                 )}
                 <CardDescription className="text-xs mt-1 text-slate-500 line-clamp-2 h-8 leading-relaxed">
