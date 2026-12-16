@@ -289,7 +289,7 @@ export default function QuishingPage() {
 
       {/* Preview dialog — renders the actual email with a sample QR */}
       <Dialog open={!!preview} onOpenChange={(open) => !open && setPreview(null)}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="w-[96vw] max-w-2xl max-h-[88vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{preview?.name}</DialogTitle>
             <DialogDescription>Subject: {preview?.subject}</DialogDescription>
@@ -319,7 +319,7 @@ export default function QuishingPage() {
 
       {/* Create / Edit dialog */}
       <Dialog open={editorOpen} onOpenChange={(open) => !open && setEditorOpen(false)}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="w-[96vw] max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing ? 'Edit QR Template' : 'New QR Template'}</DialogTitle>
             <DialogDescription>Build a simulated email that contains a trackable QR code.</DialogDescription>
@@ -373,11 +373,15 @@ export default function QuishingPage() {
             {/* Right: live preview */}
             <div>
               <label className="text-xs font-semibold text-slate-700 mb-1 block">Live preview</label>
-              <div className="rounded-xl border border-slate-200 bg-white p-4 h-[360px] overflow-auto">
-                <div className="text-[11px] text-slate-400 border-b border-slate-100 pb-2 mb-3">
-                  <div><span className="font-semibold text-slate-500">Subject:</span> {form.subject || '—'}</div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 h-[420px] overflow-y-auto overflow-x-hidden">
+                <div className="text-[11px] text-slate-400 bg-white border-b border-slate-200 px-4 py-2 sticky top-0 z-10">
+                  <span className="font-semibold text-slate-500">Subject:</span> {form.subject || '—'}
                 </div>
-                <div dangerouslySetInnerHTML={{ __html: renderBody(form.body, editing?._id || editing?.id || 'new') }} />
+                <div className="p-4">
+                  <div className="bg-white rounded-lg shadow-sm" style={{ width: '560px', transform: 'scale(0.78)', transformOrigin: 'top left' }}>
+                    <div className="p-4" dangerouslySetInnerHTML={{ __html: renderBody(form.body, editing?._id || editing?.id || 'new') }} />
+                  </div>
+                </div>
               </div>
             </div>
           </div>

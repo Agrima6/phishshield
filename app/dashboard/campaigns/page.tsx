@@ -1517,7 +1517,7 @@ export default function CampaignsPage() {
 
       {/* Campaign Report Dialog */}
       <Dialog open={!!reportCampaign} onOpenChange={(open) => !open && setReportCampaign(null)}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
+        <DialogContent className="w-[96vw] max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{reportCampaign?.name}</DialogTitle>
             <DialogDescription>{reportCampaign?.subject}</DialogDescription>
@@ -1548,34 +1548,36 @@ export default function CampaignsPage() {
             const submitRate = sent > 0 ? Math.round((submitted / sent) * 100) : 0;
             return (
               <div className="space-y-4">
-                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center [&>div]:min-w-0 [&>div]:p-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center [&>div]:min-w-0">
                   <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                    <div className="text-xl font-bold text-slate-900">{sent}</div>
-                    <div className="text-[10px] text-slate-600 font-semibold">Sent</div>
+                    <div className="text-2xl font-bold text-slate-900">{sent}</div>
+                    <div className="text-[11px] text-slate-600 font-semibold">Sent</div>
                   </div>
                   <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                    <div className="text-xl font-bold text-amber-600">{opened}</div>
-                    <div className="text-[10px] text-slate-600 font-semibold">Opened</div>
+                    <div className="text-2xl font-bold text-amber-600">{opened}</div>
+                    <div className="text-[11px] text-slate-600 font-semibold">Opened</div>
                   </div>
                   <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                    <div className="text-xl font-bold text-destructive">{clicked}</div>
-                    <div className="text-[10px] text-slate-600 font-semibold">Clicked</div>
+                    <div className="text-2xl font-bold text-destructive">{clicked}</div>
+                    <div className="text-[11px] text-slate-600 font-semibold">Clicked</div>
                   </div>
                   <div className="p-3 bg-red-50/60 rounded-lg border border-red-200">
-                    <div className="text-xl font-bold text-red-700">{submitted}</div>
-                    <div className="text-[10px] text-slate-600 font-semibold">Entered number</div>
+                    <div className="text-2xl font-bold text-red-700">{submitted}</div>
+                    <div className="text-[11px] text-slate-600 font-semibold">Entered number</div>
                   </div>
+                </div>
+                <div className="grid grid-cols-3 gap-3 text-center [&>div]:min-w-0">
                   <div className="p-3 bg-amber-50/40 rounded-lg border border-amber-100">
-                    <div className="text-xl font-bold text-amber-600">{openRate}%</div>
-                    <div className="text-[10px] text-slate-600 font-semibold">Open rate</div>
+                    <div className="text-2xl font-bold text-amber-600">{openRate}%</div>
+                    <div className="text-[11px] text-slate-600 font-semibold">Open rate</div>
                   </div>
                   <div className="p-3 bg-red-50/40 rounded-lg border border-red-100">
-                    <div className="text-xl font-bold text-destructive">{clickRate}%</div>
-                    <div className="text-[10px] text-slate-600 font-semibold">Click rate</div>
+                    <div className="text-2xl font-bold text-destructive">{clickRate}%</div>
+                    <div className="text-[11px] text-slate-600 font-semibold">Click rate</div>
                   </div>
                   <div className="p-3 bg-red-50/40 rounded-lg border border-red-100">
-                    <div className="text-xl font-bold text-red-700">{submitRate}%</div>
-                    <div className="text-[10px] text-slate-600 font-semibold">Submit rate</div>
+                    <div className="text-2xl font-bold text-red-700">{submitRate}%</div>
+                    <div className="text-[11px] text-slate-600 font-semibold">Submit rate</div>
                   </div>
                 </div>
 
