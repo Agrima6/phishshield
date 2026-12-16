@@ -22,7 +22,8 @@ import {
   FileText,
   ArrowUp,
   ArrowDown,
-  ArrowUpDown
+  ArrowUpDown,
+  QrCode
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { api } from '@/lib/api';
@@ -84,7 +85,6 @@ export default function CampaignsPage() {
   // Wizard state
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState(1);
-  const [wizardTemplateFilter, setWizardTemplateFilter] = useState<'all' | 'email' | 'qr'>('all');
   const [previewTemplate, setPreviewTemplate] = useState<any | null>(null);
   const [scheduleCampaign, setScheduleCampaign] = useState<any | null>(null);
   const [scheduleDateTime, setScheduleDateTime] = useState('');
@@ -96,6 +96,9 @@ export default function CampaignsPage() {
     name: '',
     subject: '',
     senderName: '',
+    // 'email' = standard email phishing; 'qr' = QR-code phishing. Picked at the
+    // top of the wizard; it only changes which templates step 3 offers.
+    campaignType: 'email' as 'email' | 'qr',
     templateId: '',
     emailConfigId: '',
     redirectUrl: '',
@@ -200,6 +203,7 @@ export default function CampaignsPage() {
         name: '',
         subject: '',
         senderName: '',
+        campaignType: 'email',
         templateId: '',
         emailConfigId: '',
         redirectUrl: '',
@@ -973,6 +977,35 @@ export default function CampaignsPage() {
           {wizardStep === 1 && (
             <div className="space-y-4 py-4 text-xs font-semibold">
               <div>
+                <label className="block text-slate-700 mb-2">Campaign type</label>
+                <div className="grid grid-cols-2 gap-3">
+                  {([
+                    { val: 'email', title: 'Email Phishing', desc: 'A simulated phishing email with a tracked link.' },
+                    { val: 'qr', title: 'QR Phishing', desc: 'A simulated email with a scannable QR code.' },
+                  ] as const).map((opt) => {
+                    const active = newCampaign.campaignType === opt.val;
+                    return (
+                      <button
+                        key={opt.val}
+                        type="button"
+                        onClick={() => setNewCampaign({ ...newCampaign, campaignType: opt.val, templateId: '', bodyHtml: '' })}
+                        className={`text-left rounded-xl border p-3 transition-all ${active ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-slate-200 hover:border-slate-300'}`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${active ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'}`}>
+                            {opt.val === 'qr' ? <QrCode className="h-4 w-4" /> : <Mail className="h-4 w-4" />}
+                          </span>
+                          <span className="font-bold text-slate-800">{opt.title}</span>
+                          {active && <CheckCircle2 className="h-4 w-4 text-primary ml-auto" />}
+                        </div>
+                        <p className="text-[11px] font-normal text-slate-500 mt-1.5 leading-relaxed">{opt.desc}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
                 <label className="block text-slate-700 mb-1">Campaign Reference Name</label>
                 <Input 
                   required
@@ -1081,30 +1114,23 @@ export default function CampaignsPage() {
           {/* Wizard Step 3: Choose Template */}
           {wizardStep === 3 && (() => {
             const isQr = (t: any) => (t.category === 'qr-code' || t.channel === 'qr');
-            const qrCount = templates.filter(isQr).length;
+            // Show only the templates matching the campaign type chosen in step 1.
             const visibleTemplates = templates.filter((t) =>
-              wizardTemplateFilter === 'all' ? true : wizardTemplateFilter === 'qr' ? isQr(t) : !isQr(t));
+              newCampaign.campaignType === 'qr' ? isQr(t) : !isQr(t));
             return (
             <div className="space-y-3 py-4">
-              {qrCount > 0 && (
-                <div className="flex items-center gap-1.5 bg-slate-100 rounded-lg p-1 w-fit">
-                  {([['all', 'All'], ['email', 'Email'], ['qr', `QR codes${qrCount ? ` (${qrCount})` : ''}`]] as const).map(([val, label]) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => setWizardTemplateFilter(val)}
-                      className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
-                        wizardTemplateFilter === val ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                  {newCampaign.campaignType === 'qr' ? <QrCode className="h-3.5 w-3.5" /> : <Mail className="h-3.5 w-3.5" />}
+                  {newCampaign.campaignType === 'qr' ? 'QR Phishing templates' : 'Email Phishing templates'}
+                </span>
+                <span>· choose one for this campaign</span>
+              </div>
               <div className="space-y-3 max-h-60 overflow-y-auto">
               {visibleTemplates.length === 0 && (
-                <p className="text-center text-xs text-slate-400 py-6">No templates in this category.</p>
+                <p className="text-center text-xs text-slate-400 py-6">
+                  No {newCampaign.campaignType === 'qr' ? 'QR phishing' : 'email phishing'} templates yet.
+                </p>
               )}
               {visibleTemplates.map((temp) => {
                 const tempId = temp._id || temp.id;

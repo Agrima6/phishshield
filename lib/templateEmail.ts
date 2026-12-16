@@ -40,9 +40,18 @@ export function templateHeaderImageUrl(temp: any): string {
 export function renderTemplateEmailHtml(temp: any): string {
   if (!temp?.body) return '';
   const body = injectHeaderImage(temp.body as string, templateHeaderImageUrl(temp));
+  // A sample scannable QR for preview. Relative /api path resolves against the
+  // parent page origin even inside a sandboxed srcdoc iframe, and the Next
+  // proxy forwards it to the backend QR endpoint.
+  const sampleQr =
+    '<img src="/api/phish/qr.png?data=' +
+    encodeURIComponent('https://workmateshield.com/q/preview') +
+    '" width="180" height="180" alt="QR code" style="display:inline-block;border:1px solid #e5e7eb;border-radius:12px;padding:8px;background:#fff;" />';
   return body
     .replaceAll('{{greeting}}', 'Hi')
     .replaceAll('{{first_name}}', 'Alex')
     .replaceAll('{{email}}', 'alex.morgan@yourcompany.com')
+    .replaceAll('{{company_name}}', 'Your Company')
+    .replaceAll('{{qr_code}}', sampleQr)
     .replaceAll('{{phishing_link}}', '#preview-only');
 }

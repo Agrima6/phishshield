@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Bold, Italic, Underline, Link2, Image as ImageIcon, Code2, Eye, Variable, RefreshCw } from 'lucide-react';
+import { Bold, Italic, Underline, Link2, Image as ImageIcon, Code2, Eye, Variable, RefreshCw, QrCode } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { api, API_BASE } from '@/lib/api';
 import { toast } from 'sonner';
@@ -26,6 +26,9 @@ interface Props {
    * the whole dialog around it. */
   resetKey?: string | number | null;
   height?: number;
+  /** QR phishing mode: adds a {{qr_code}} insert (toolbar button + variable).
+   * The token is swapped for each recipient's unique scannable QR at send. */
+  enableQr?: boolean;
 }
 
 /**
@@ -39,7 +42,10 @@ interface Props {
  * Raw HTML remains available behind "View source" for anyone who needs it,
  * it's just no longer what's shown by default.
  */
-export function VisualTemplateEditor({ value, onChange, resetKey, height = 360 }: Props) {
+export function VisualTemplateEditor({ value, onChange, resetKey, height = 360, enableQr = false }: Props) {
+  const variables = enableQr
+    ? [...VARIABLES, { token: '{{qr_code}}', label: 'QR code (scannable image, unique per recipient)' }]
+    : VARIABLES;
   const [mode, setMode] = useState<'visual' | 'html'>('visual');
   const [htmlDraft, setHtmlDraft] = useState(value);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -134,6 +140,19 @@ export function VisualTemplateEditor({ value, onChange, resetKey, height = 360 }
     emitChange(doc);
   };
 
+  const insertQrCode = () => {
+    const doc = iframeRef.current?.contentDocument;
+    if (!doc) return;
+    // Insert the token in a centred block. The send pipeline swaps {{qr_code}}
+    // for each recipient's own scannable QR image; here it stays as the token.
+    doc.execCommand(
+      'insertHTML',
+      false,
+      '<div style="text-align:center;margin:24px 0;">{{qr_code}}</div><p><br></p>',
+    );
+    emitChange(doc);
+  };
+
   const insertTrackedLink = () => {
     const doc = iframeRef.current?.contentDocument;
     const win = iframeRef.current?.contentWindow;
@@ -199,6 +218,9 @@ export function VisualTemplateEditor({ value, onChange, resetKey, height = 360 }
             <ToolbarButton icon={Underline} label="Underline" onClick={() => exec('underline')} />
             <div className="w-px h-5 bg-slate-200 mx-1" />
             <ToolbarButton icon={Link2} label="Insert tracked link" onClick={insertTrackedLink} />
+            {enableQr && (
+              <ToolbarButton icon={QrCode} label="Insert QR code" onClick={insertQrCode} />
+            )}
             <ToolbarButton
               icon={ImageIcon}
               label="Replace an image"
@@ -208,7 +230,7 @@ export function VisualTemplateEditor({ value, onChange, resetKey, height = 360 }
             <div className="relative group">
               <ToolbarButton icon={Variable} label="Insert variable" onClick={() => {}} />
               <div className="absolute left-0 top-full mt-1 hidden group-hover:block group-focus-within:block z-10 bg-white border border-slate-200 rounded-md shadow-lg py-1 w-56">
-                {VARIABLES.map((v) => (
+                {variables.map((v) => (
                   <button
                     key={v.token}
                     type="button"
