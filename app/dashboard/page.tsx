@@ -139,10 +139,10 @@ export default function OverviewPage() {
     }
   };
 
+  // Cybersecurity news is shown to every organization.
   useEffect(() => {
-    if (loginTenant !== 'default') return;
     loadNews();
-  }, [loginTenant]);
+  }, []);
 
   // Computed client-side only (after mount) to avoid an SSR/client hydration
   // mismatch, since the greeting depends on the viewer's local clock.
@@ -506,12 +506,11 @@ export default function OverviewPage() {
 
         {/* Right: Cybersecurity News (super admin), Health Check & Risk Indicators */}
         <div className="space-y-6">
-          {/* Super admin: compact, scrollable cyber-news bar */}
-          {loginTenant === 'default' && (
-            <Card>
+          {/* Compact, scrollable cyber-news bar - shown to every organization */}
+          <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600 text-white shadow-sm">
+                  <div className="p-1.5 rounded-lg bg-gradient-to-br from-primary to-primary-hover text-white shadow-sm">
                     <Newspaper className="h-3.5 w-3.5" />
                   </div>
                   <div>
@@ -556,16 +555,16 @@ export default function OverviewPage() {
                           href={item.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`group relative flex items-start gap-2 px-4 py-2.5 transition-colors hover:bg-indigo-50/50 ${isNew ? 'bg-indigo-50/30' : ''}`}
+                          className={`group relative flex items-start gap-2 px-4 py-2.5 transition-colors hover:bg-primary/5 ${isNew ? 'bg-primary/5' : ''}`}
                         >
-                          {isNew && <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-indigo-500" />}
+                          {isNew && <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary" />}
                           <div className="min-w-0 flex-1">
-                            <h4 className="text-xs font-semibold text-slate-800 leading-snug line-clamp-2 group-hover:text-indigo-700">
+                            <h4 className="text-xs font-semibold text-slate-800 leading-snug line-clamp-2 group-hover:text-primary">
                               {item.title}
                             </h4>
                             <div className="flex items-center gap-2 mt-1">
                               {isNew && (
-                                <span className="text-[9px] font-bold uppercase tracking-wide text-indigo-600 bg-indigo-100 px-1.5 py-0.5 rounded">New</span>
+                                <span className="text-[9px] font-bold uppercase tracking-wide text-primary bg-primary/10 px-1.5 py-0.5 rounded">New</span>
                               )}
                               <span className="text-[10px] font-medium text-slate-500">{item.source}</span>
                               {item.published && (
@@ -573,15 +572,14 @@ export default function OverviewPage() {
                               )}
                             </div>
                           </div>
-                          <ExternalLink className="h-3 w-3 text-slate-300 group-hover:text-indigo-500 shrink-0 mt-0.5" />
+                          <ExternalLink className="h-3 w-3 text-slate-300 group-hover:text-primary shrink-0 mt-0.5" />
                         </a>
                       );
                     })}
                   </div>
                 )}
               </CardContent>
-            </Card>
-          )}
+          </Card>
 
           <Card>
             <CardHeader className="pb-3">
