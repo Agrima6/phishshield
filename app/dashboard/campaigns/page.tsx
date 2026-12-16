@@ -84,6 +84,7 @@ export default function CampaignsPage() {
   // Wizard state
   const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState(1);
+  const [wizardTemplateFilter, setWizardTemplateFilter] = useState<'all' | 'email' | 'qr'>('all');
   const [previewTemplate, setPreviewTemplate] = useState<any | null>(null);
   const [scheduleCampaign, setScheduleCampaign] = useState<any | null>(null);
   const [scheduleDateTime, setScheduleDateTime] = useState('');
@@ -1078,9 +1079,34 @@ export default function CampaignsPage() {
           })()}
 
           {/* Wizard Step 3: Choose Template */}
-          {wizardStep === 3 && (
-            <div className="space-y-3 py-4 max-h-60 overflow-y-auto">
-              {templates.map((temp) => {
+          {wizardStep === 3 && (() => {
+            const isQr = (t: any) => (t.category === 'qr-code' || t.channel === 'qr');
+            const qrCount = templates.filter(isQr).length;
+            const visibleTemplates = templates.filter((t) =>
+              wizardTemplateFilter === 'all' ? true : wizardTemplateFilter === 'qr' ? isQr(t) : !isQr(t));
+            return (
+            <div className="space-y-3 py-4">
+              {qrCount > 0 && (
+                <div className="flex items-center gap-1.5 bg-slate-100 rounded-lg p-1 w-fit">
+                  {([['all', 'All'], ['email', 'Email'], ['qr', `QR codes${qrCount ? ` (${qrCount})` : ''}`]] as const).map(([val, label]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => setWizardTemplateFilter(val)}
+                      className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
+                        wizardTemplateFilter === val ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="space-y-3 max-h-60 overflow-y-auto">
+              {visibleTemplates.length === 0 && (
+                <p className="text-center text-xs text-slate-400 py-6">No templates in this category.</p>
+              )}
+              {visibleTemplates.map((temp) => {
                 const tempId = temp._id || temp.id;
                 return (
                   <div 
@@ -1155,8 +1181,10 @@ export default function CampaignsPage() {
                   </div>
                 );
               })}
+              </div>
             </div>
-          )}
+            );
+          })()}
 
           {/* Wizard Step 4: Sender Configuration */}
           {wizardStep === 4 && (
@@ -1489,7 +1517,7 @@ export default function CampaignsPage() {
 
       {/* Campaign Report Dialog */}
       <Dialog open={!!reportCampaign} onOpenChange={(open) => !open && setReportCampaign(null)}>
-        <DialogContent className="max-w-4xl">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto overflow-x-hidden">
           <DialogHeader>
             <DialogTitle>{reportCampaign?.name}</DialogTitle>
             <DialogDescription>{reportCampaign?.subject}</DialogDescription>
@@ -1520,7 +1548,7 @@ export default function CampaignsPage() {
             const submitRate = sent > 0 ? Math.round((submitted / sent) * 100) : 0;
             return (
               <div className="space-y-4">
-                <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center [&>div]:min-w-0 [&>div]:p-2.5">
                   <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
                     <div className="text-xl font-bold text-slate-900">{sent}</div>
                     <div className="text-[10px] text-slate-600 font-semibold">Sent</div>
@@ -1594,8 +1622,8 @@ export default function CampaignsPage() {
                       </Button>
                     </div>
                   </div>
-                  <div className="max-h-56 overflow-y-auto border border-slate-200 rounded-lg">
-                    <Table>
+                  <div className="max-h-56 overflow-auto border border-slate-200 rounded-lg">
+                    <Table className="min-w-[760px]">
                       <TableHeader>
                         <TableRow className="bg-slate-50 [&>th]:h-10 [&>th]:text-slate-700 [&>th]:font-semibold">
                           <TableHead>Recipient</TableHead>
