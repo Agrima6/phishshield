@@ -27,7 +27,8 @@ import {
   RefreshCw,
   Globe,
   ShieldCheck,
-  Newspaper
+  Newspaper,
+  QrCode
 } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { Button } from '@/components/ui/button';
@@ -243,6 +244,7 @@ export default function DashboardLayout({
 
   const menuItems = [...baseMenuItems];
   if (loginTenant === 'default') {
+    menuItems.push({ name: 'QR Phishing', href: '/dashboard/quishing', icon: QrCode });
     menuItems.push({ name: 'Super Admin Console', href: '/dashboard/super-admin', icon: ShieldCheck });
   }
 
