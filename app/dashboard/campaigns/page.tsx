@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Send,
   Plus,
@@ -31,6 +31,7 @@ import { renderTemplateEmailHtml, templateHeaderImageUrl } from '@/lib/templateE
 import { recipientDisplayStatus, recipientEnvironment } from '@/lib/tracking';
 import { TrainingResourceField } from '@/components/campaigns/TrainingResourceField';
 import { VisualTemplateEditor } from '@/components/templates/VisualTemplateEditor';
+import { SendProgressDialog, type SendProgress, type SendState } from '@/components/campaigns/SendProgressDialog';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -223,9 +224,19 @@ export default function CampaignsPage() {
   };
 
   const [launchingId, setLaunchingId] = useState<string | null>(null);
+  // Drives the animated send-progress modal so a bulk send no longer needs a
+  // manual page refresh to see what's happening.
+  const [sendProgress, setSendProgress] = useState<SendProgress | null>(null);
+  // When the user hides the modal mid-send, stop re-opening it on the next poll
+  // tick (the background job + final data refresh still run to completion).
+  const progressHiddenRef = useRef(false);
 
   const handleLaunchCampaign = async (id: string, name: string) => {
     setLaunchingId(id);
+    progressHiddenRef.current = false;
+    const show = (p: SendProgress | null) => {
+      if (!progressHiddenRef.current) setSendProgress(p);
+    };
     try {
       const res = await api.campaigns.send(id);
       if (res?.state !== 'queued') {
@@ -238,22 +249,36 @@ export default function CampaignsPage() {
         toast.error(res?.message || 'Nothing to send for this campaign.');
         return;
       }
-      toast.success(`Phishing simulation "${name}" queued — sending now.`);
 
-      // The send happens in a background job on the server; the campaign's
-      // real counts don't exist yet the instant this call returns. Poll
-      // status until the job actually finishes, then refresh, instead of
-      // reloading once immediately (which just showed stale/draft data and
-      // made it look like nothing happened until a manual page refresh).
-      const deadline = Date.now() + 60_000;
+      const total0 = Number(res.queued) || 0;
+      show({ name, state: 'queued', sent: 0, failed: 0, total: total0 });
+
+      // The send happens in a background job on the server; poll its real
+      // per-recipient progress and feed it straight into the modal's bar.
+      const deadline = Date.now() + 180_000;
       while (Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 1500));
-        const status = await api.campaigns.sendStatus(id);
+        await new Promise((r) => setTimeout(r, 1200));
+        let status: any;
+        try {
+          status = await api.campaigns.sendStatus(id);
+        } catch {
+          continue; // transient network/poll error - keep the bar, try again
+        }
+        const total = Number(status.total) || Number(status.queued) || total0 || 0;
+        const state: SendState =
+          status.state === 'validating' ? 'validating'
+          : status.state === 'done' || status.state === 'idle' ? 'done'
+          : status.state === 'error' ? 'error'
+          : 'sending';
+        show({ name, state, sent: Number(status.sent) || 0, failed: Number(status.failed) || 0, total });
         if (status.state === 'done' || status.state === 'error' || status.state === 'idle') break;
       }
-      toast.success(`"${name}" finished sending.`);
+      // Make sure we always land on a terminal (tick / error) state even if we
+      // timed out waiting.
+      if (!progressHiddenRef.current) setSendProgress((p) => (p && p.state !== 'error' ? { ...p, state: 'done' } : p));
       await loadData();
     } catch (err: any) {
+      setSendProgress(null);
       toast.error('Failed to launch campaign: ' + err.message);
     } finally {
       setLaunchingId(null);
@@ -1395,6 +1420,13 @@ export default function CampaignsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Animated send-progress modal */}
+      <SendProgressDialog
+        progress={sendProgress}
+        onClose={() => setSendProgress(null)}
+        onHide={() => { progressHiddenRef.current = true; setSendProgress(null); }}
+      />
 
       {/* Schedule Dialog */}
       <Dialog open={!!scheduleCampaign} onOpenChange={(open) => !open && setScheduleCampaign(null)}>
