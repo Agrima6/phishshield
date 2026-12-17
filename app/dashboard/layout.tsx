@@ -27,8 +27,7 @@ import {
   RefreshCw,
   Globe,
   ShieldCheck,
-  Newspaper,
-  QrCode
+  Newspaper
 } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { Button } from '@/components/ui/button';
@@ -236,7 +235,7 @@ export default function DashboardLayout({
     { name: 'Overview', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Campaign Manager', href: '/dashboard/campaigns', icon: Send },
     { name: 'Employee Directory', href: '/dashboard/employees', icon: Users },
-    { name: 'Email Phishing Templates', href: '/dashboard/templates', icon: FileCode },
+    { name: 'Phishing Templates', href: '/dashboard/templates', icon: FileCode },
     { name: 'Reports & Analytics', href: '/dashboard/reports', icon: BarChart3 },
     { name: 'Audit Activity Logs', href: '/dashboard/audit-logs', icon: FileText },
     { name: 'Blog', href: '/blog', icon: Newspaper },
@@ -244,7 +243,6 @@ export default function DashboardLayout({
 
   const menuItems = [...baseMenuItems];
   if (loginTenant === 'default') {
-    menuItems.push({ name: 'QR Phishing Templates', href: '/dashboard/quishing', icon: QrCode });
     menuItems.push({ name: 'Super Admin Console', href: '/dashboard/super-admin', icon: ShieldCheck });
   }
 

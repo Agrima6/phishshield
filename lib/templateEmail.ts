@@ -46,7 +46,9 @@ export function renderTemplateEmailHtml(temp: any): string {
   const sampleQr =
     '<img src="/api/phish/qr.png?data=' +
     encodeURIComponent('https://workmateshield.com/q/preview') +
-    '" width="180" height="180" alt="QR code" style="display:inline-block;border:1px solid #e5e7eb;border-radius:12px;padding:8px;background:#fff;" />';
+    '" width="180" height="180" alt="QR code" style="display:inline-block;border:1px solid #e5e7eb;border-radius:12px;padding:8px;background:#fff;" />' +
+    '<div style="margin-top:10px;font-size:12px;color:#6b7280;">On your phone? ' +
+    '<a href="#preview-only" style="color:#2563eb;font-weight:600;text-decoration:underline;">Tap here instead of scanning &rarr;</a></div>';
   return body
     .replaceAll('{{greeting}}', 'Hi')
     .replaceAll('{{first_name}}', 'Alex')

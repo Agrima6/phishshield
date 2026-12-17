@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   FileCode,
+  Mail,
   QrCode as QrCodeIcon,
   Plus,
   Search,
@@ -25,6 +26,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { toast } from 'sonner';
 import Link from 'next/link';
 
+// Subcategories (second filter). Email and QR templates each get an industry /
+// topic list; the subcategory dropdown is built from whatever is actually loaded.
 const THEME_OPTIONS = [
   'IT & Security',
   'Finance & Payroll',
@@ -33,8 +36,19 @@ const THEME_OPTIONS = [
   'Shipping & Delivery',
   'Seasonal & Awareness',
 ];
+const QR_THEMES = [
+  'IT & Security',
+  'HR & Payroll',
+  'Finance & Banking',
+  'Healthcare',
+  'Logistics & Delivery',
+  'Retail & E-commerce',
+  'Education',
+  'Manufacturing',
+  'Legal & Compliance',
+  'Productivity & Collaboration',
+];
 
-const QR_THEME = 'QR Phishing';
 const QR_DEFAULT_BODY = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#111827;font-size:14px;line-height:1.6;">
   <p>Hi {{first_name}},</p>
   <p>To continue, please scan the QR code below with your phone to verify your identity.</p>
@@ -42,28 +56,26 @@ const QR_DEFAULT_BODY = `<div style="font-family:Arial,Helvetica,sans-serif;max-
   <p style="color:#6b7280;font-size:12px;">If you did not expect this message, please contact IT.</p>
 </div>`;
 
-// Templates in the library may carry a numbered prefix (e.g. "10. Advanced &
-// Department-Specific"); show and filter on the clean category label only.
+// Templates may carry a numbered prefix (e.g. "10. Advanced"); show the clean label.
 const cleanCategory = (theme: string) => (theme || '').replace(/^\s*\d+\.\s*/, '').trim();
+const isQrTemplate = (t: any) => t?.category === 'qr-code';
 
-type Mode = 'email' | 'qr';
+type Channel = 'email' | 'qr';
 
-export function TemplatesManager({ mode }: { mode: Mode }) {
-  const isQr = mode === 'qr';
-  const defaultCategory = isQr ? 'qr-code' : 'credential-harvester';
-  const defaultTheme = isQr ? QR_THEME : THEME_OPTIONS[0];
-  const emptyForm = {
-    name: '',
-    category: defaultCategory,
-    theme: defaultTheme,
-    subject: '',
-    body: isQr ? QR_DEFAULT_BODY : '',
-    description: '',
-    thumbnail: '',
-  };
+const blankForm = (channel: Channel) => ({
+  name: '',
+  category: channel === 'qr' ? 'qr-code' : 'credential-harvester',
+  theme: channel === 'qr' ? QR_THEMES[0] : THEME_OPTIONS[0],
+  subject: '',
+  body: channel === 'qr' ? QR_DEFAULT_BODY : '',
+  description: '',
+  thumbnail: '',
+});
 
+export function TemplatesManager() {
   const [templates, setTemplates] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [channelFilter, setChannelFilter] = useState<'all' | Channel>('all');
   const [themeFilter, setThemeFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -71,6 +83,7 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [activeTemplate, setActiveTemplate] = useState<any | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [createChannel, setCreateChannel] = useState<Channel>('email');
   const [creationMode, setCreationMode] = useState<'manual' | 'ai'>('manual');
 
   // Image Upload State
@@ -82,20 +95,22 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
   const [editingId, setEditingId] = useState<string>('');
   const [editMode, setEditMode] = useState<'update' | 'clone'>('update');
   const [editUploading, setEditUploading] = useState(false);
-  const [editTemp, setEditTemp] = useState({ ...emptyForm });
+  const [editTemp, setEditTemp] = useState(blankForm('email'));
 
-  // AI Occasion Generator State (email mode only)
+  // AI Occasion Generator (email only)
   const [generating, setGenerating] = useState(false);
   const [createEditorKey, setCreateEditorKey] = useState(0);
   const [aiOccasion, setAiOccasion] = useState('Diwali');
 
-  const [newTemp, setNewTemp] = useState({ ...emptyForm });
+  const [newTemp, setNewTemp] = useState(blankForm('email'));
+
+  const isQrCreate = createChannel === 'qr';
+  const isQrEdit = editTemp.category === 'qr-code';
 
   const loadTemplates = async () => {
     setLoading(true);
     try {
-      const data = await api.templates.list();
-      setTemplates(data);
+      setTemplates(await api.templates.list());
     } catch (err: any) {
       toast.error(err.message || 'Failed to load templates.');
     } finally {
@@ -103,25 +118,33 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
     }
   };
 
-  useEffect(() => {
-    loadTemplates();
-  }, []);
+  useEffect(() => { loadTemplates(); }, []);
 
   const openCreate = () => {
     setCreationMode('manual');
-    setNewTemp({ ...emptyForm });
+    setCreateChannel('email');
+    setNewTemp(blankForm('email'));
     setImagePreview('');
     setCreateEditorKey((k) => k + 1);
     setCreateOpen(true);
   };
 
+  const switchCreateChannel = (ch: Channel) => {
+    setCreateChannel(ch);
+    setCreationMode('manual');
+    setNewTemp((prev) => ({
+      ...prev,
+      category: ch === 'qr' ? 'qr-code' : 'credential-harvester',
+      theme: ch === 'qr' ? QR_THEMES[0] : THEME_OPTIONS[0],
+      body: ch === 'qr' ? (/\{\{qr_code\}\}/.test(prev.body) ? prev.body : QR_DEFAULT_BODY) : prev.body,
+    }));
+    setCreateEditorKey((k) => k + 1);
+  };
+
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('File size exceeds the 5 MB limit.');
-      return;
-    }
+    if (file.size > 5 * 1024 * 1024) { toast.error('File size exceeds the 5 MB limit.'); return; }
     setUploading(true);
     const formData = new FormData();
     formData.append('image', file);
@@ -132,9 +155,7 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
       toast.success('Template image uploaded successfully.');
     } catch (err: any) {
       toast.error(err.message || 'Failed to upload image.');
-    } finally {
-      setUploading(false);
-    }
+    } finally { setUploading(false); }
   };
 
   const handleAIGenerate = async () => {
@@ -155,12 +176,10 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
       toast.success(`Generated template options for ${aiOccasion} successfully.`);
     } catch (err: any) {
       toast.error(err.message || 'AI template generation failed.');
-    } finally {
-      setGenerating(false);
-    }
+    } finally { setGenerating(false); }
   };
 
-  const qrBodyValid = (body: string) => !isQr || /\{\{qr_code\}\}/.test(body);
+  const qrBodyValid = (isQr: boolean, body: string) => !isQr || /\{\{qr_code\}\}/.test(body);
 
   const handleCreateTemplate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,18 +187,18 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
       toast.error('Template name, subject, and body content are required.');
       return;
     }
-    if (!qrBodyValid(newTemp.body)) {
+    if (!qrBodyValid(isQrCreate, newTemp.body)) {
       toast.error('A QR template must include the QR code — use "Insert QR code" in the editor.');
       return;
     }
     try {
       const thumbnailVal = newTemp.thumbnail || (
-        isQr ? '🔳' : newTemp.category === 'credential-harvester' ? '🔑' : newTemp.category === 'link-click' ? '🔗' : '📎'
+        isQrCreate ? '🔳' : newTemp.category === 'credential-harvester' ? '🔑' : newTemp.category === 'link-click' ? '🔗' : '📎'
       );
       await api.templates.create({
         name: newTemp.name,
-        category: isQr ? 'qr-code' : newTemp.category,
-        theme: isQr ? QR_THEME : newTemp.theme,
+        category: isQrCreate ? 'qr-code' : newTemp.category,
+        theme: newTemp.theme,
         subject: newTemp.subject,
         body: newTemp.body,
         description: newTemp.description,
@@ -187,7 +206,7 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
       });
       toast.success(`Template "${newTemp.name}" created successfully.`);
       setCreateOpen(false);
-      setNewTemp({ ...emptyForm });
+      setNewTemp(blankForm('email'));
       setImagePreview('');
       loadTemplates();
     } catch (err: any) {
@@ -200,8 +219,8 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
     setEditingId(temp._id || temp.id);
     setEditTemp({
       name: temp.name || '',
-      category: temp.category || defaultCategory,
-      theme: temp.theme || defaultTheme,
+      category: temp.category || 'credential-harvester',
+      theme: temp.theme || (isQrTemplate(temp) ? QR_THEMES[0] : THEME_OPTIONS[0]),
       subject: temp.subject || '',
       body: temp.body || '',
       description: temp.description || '',
@@ -215,8 +234,8 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
     setEditingId('');
     setEditTemp({
       name: `${temp.name || 'Untitled'} (Copy)`,
-      category: temp.category || defaultCategory,
-      theme: temp.theme || defaultTheme,
+      category: temp.category || 'credential-harvester',
+      theme: temp.theme || (isQrTemplate(temp) ? QR_THEMES[0] : THEME_OPTIONS[0]),
       subject: temp.subject || '',
       body: temp.body || '',
       description: temp.description || '',
@@ -228,10 +247,7 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
   const handleEditImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('File size exceeds the 5 MB limit.');
-      return;
-    }
+    if (file.size > 5 * 1024 * 1024) { toast.error('File size exceeds the 5 MB limit.'); return; }
     setEditUploading(true);
     const formData = new FormData();
     formData.append('image', file);
@@ -241,9 +257,7 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
       toast.success('Template image uploaded successfully.');
     } catch (err: any) {
       toast.error(err.message || 'Failed to upload image.');
-    } finally {
-      setEditUploading(false);
-    }
+    } finally { setEditUploading(false); }
   };
 
   const handleUpdateTemplate = async (e: React.FormEvent) => {
@@ -252,15 +266,15 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
       toast.error('Template name, subject, and body content are required.');
       return;
     }
-    if (!qrBodyValid(editTemp.body)) {
+    if (!qrBodyValid(isQrEdit, editTemp.body)) {
       toast.error('A QR template must include the QR code — use "Insert QR code" in the editor.');
       return;
     }
     try {
       const payload = {
         name: editTemp.name,
-        category: isQr ? 'qr-code' : editTemp.category,
-        theme: isQr ? QR_THEME : editTemp.theme,
+        category: editTemp.category,
+        theme: editTemp.theme,
         subject: editTemp.subject,
         body: editTemp.body,
         description: editTemp.description,
@@ -291,15 +305,13 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
     }
   };
 
-  const handlePreview = (temp: any) => {
-    setActiveTemplate(temp);
-    setPreviewOpen(true);
-  };
+  const handlePreview = (temp: any) => { setActiveTemplate(temp); setPreviewOpen(true); };
 
-  // Scope to this page's channel, then search / category filter.
-  const scoped = templates.filter((t) => (isQr ? t.category === 'qr-code' : t.category !== 'qr-code'));
-  const categoryOptions = Array.from(new Set(scoped.map((t) => cleanCategory(t.theme)).filter(Boolean))).sort();
-  const filteredTemplates = scoped.filter((t) => {
+  // Filter 1: channel (Email / QR). Filter 2: subcategory (theme). Plus search.
+  const channelScoped = templates.filter((t) =>
+    channelFilter === 'all' ? true : channelFilter === 'qr' ? isQrTemplate(t) : !isQrTemplate(t));
+  const subcategoryOptions = Array.from(new Set(channelScoped.map((t) => cleanCategory(t.theme)).filter(Boolean))).sort();
+  const filteredTemplates = channelScoped.filter((t) => {
     const matchesSearch =
       t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (t.subject || '').toLowerCase().includes(searchQuery.toLowerCase());
@@ -307,25 +319,20 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
     return matchesSearch && matchesTheme;
   });
 
+  const qrCount = templates.filter(isQrTemplate).length;
+
   const getThumbnailElement = (thumbnail: string) => {
     if (!thumbnail) return <span className="text-2xl">📁</span>;
     if (thumbnail.startsWith('http') || thumbnail.startsWith('/')) {
       const srcUrl = thumbnail.startsWith('/') ? `${API_BASE}${thumbnail}` : thumbnail;
       // eslint-disable-next-line @next/next/no-img-element
-      return (
-        <img
-          src={srcUrl}
-          alt="thumbnail"
-          className="w-10 h-10 rounded object-cover border border-slate-200"
-          onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
-        />
-      );
+      return <img src={srcUrl} alt="thumbnail" className="w-10 h-10 rounded object-cover border border-slate-200" onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />;
     }
     return <span className="text-2xl">{thumbnail}</span>;
   };
 
   const categoryBadge = (temp: any) => {
-    if (temp.category === 'qr-code') return <Badge variant="info" className="text-[10px]">QR Code</Badge>;
+    if (isQrTemplate(temp)) return <Badge variant="info" className="text-[10px] inline-flex items-center gap-1"><QrCodeIcon className="h-2.5 w-2.5" /> QR</Badge>;
     const variant = temp.category === 'credential-harvester' ? 'danger' : temp.category === 'link-click' ? 'warning' : 'info';
     return <Badge variant={variant} className="capitalize text-[10px]">{(temp.category || '').replace('-', ' ')}</Badge>;
   };
@@ -334,45 +341,44 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 font-sans">
-            {isQr ? 'QR Phishing Templates' : 'Email Phishing Templates'}
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            {isQr
-              ? 'Create and edit QR-code phishing email scenarios. Each embeds a trackable QR, unique per recipient.'
-              : 'Explore standard email phishing payloads or craft tailor-made templates.'}
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 font-sans">Phishing Templates</h1>
+          <p className="text-sm text-slate-500 mt-0.5">Email and QR phishing payloads — filter by type and subcategory, or craft your own.</p>
         </div>
         <Button onClick={openCreate} className="flex items-center gap-1.5 size-sm">
           <Plus className="h-4 w-4" /> New Template
         </Button>
       </div>
 
-      {/* Search / Filter header */}
+      {/* Search + two filters */}
       <Card>
-        <CardContent className="p-4 flex flex-col md:flex-row items-center gap-3">
+        <CardContent className="p-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
           <div className="relative flex-1 w-full">
             <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-            <Input
-              placeholder="Search templates by keyword or email subject..."
-              className="pl-9"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
+            <Input placeholder="Search templates by keyword or email subject..." className="pl-9" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
           </div>
-          <div className="flex items-center gap-1.5 w-full md:w-auto text-xs font-semibold">
+          <div className="flex items-center gap-1.5 text-xs font-semibold">
             <span className="text-slate-500 shrink-0">Category:</span>
-            <Select value={themeFilter} onChange={(e) => setThemeFilter(e.target.value)} className="w-56">
-              <option value="all">All categories</option>
-              {categoryOptions.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
+            <Select
+              value={channelFilter}
+              onChange={(e) => { setChannelFilter(e.target.value as any); setThemeFilter('all'); }}
+              className="w-44"
+            >
+              <option value="all">All types</option>
+              <option value="email">Email Phishing</option>
+              <option value="qr">QR Phishing{qrCount ? ` (${qrCount})` : ''}</option>
+            </Select>
+          </div>
+          <div className="flex items-center gap-1.5 text-xs font-semibold">
+            <span className="text-slate-500 shrink-0">Subcategory:</span>
+            <Select value={themeFilter} onChange={(e) => setThemeFilter(e.target.value)} className="w-52">
+              <option value="all">All subcategories</option>
+              {subcategoryOptions.map((cat) => (<option key={cat} value={cat}>{cat}</option>))}
             </Select>
           </div>
         </CardContent>
       </Card>
 
-      {/* Grid List */}
+      {/* Grid */}
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3">
           <RefreshCw className="h-10 w-10 text-primary animate-spin" />
@@ -380,9 +386,9 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
         </div>
       ) : filteredTemplates.length === 0 ? (
         <div className="text-center py-16 border-2 border-dashed border-slate-200 rounded-lg bg-white">
-          {isQr ? <QrCodeIcon className="h-12 w-12 text-slate-300 mx-auto mb-3" /> : <FileCode className="h-12 w-12 text-slate-300 mx-auto mb-3" />}
+          <FileCode className="h-12 w-12 text-slate-300 mx-auto mb-3" />
           <h3 className="text-sm font-semibold text-slate-700">No templates found</h3>
-          <p className="text-xs text-slate-400 mt-1">Try modifying your search filter or create a new template.</p>
+          <p className="text-xs text-slate-400 mt-1">Try a different filter or create a new template.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -402,9 +408,7 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
                     {cleanCategory(temp.theme)}
                   </span>
                 )}
-                <CardDescription className="text-xs mt-1 text-slate-500 line-clamp-2 h-8 leading-relaxed">
-                  {temp.description}
-                </CardDescription>
+                <CardDescription className="text-xs mt-1 text-slate-500 line-clamp-2 h-8 leading-relaxed">{temp.description}</CardDescription>
               </CardHeader>
               <CardContent className="text-xs pt-0">
                 <div className="p-2 rounded bg-slate-50 border border-slate-200">
@@ -431,9 +435,7 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
                       </Button>
                     </>
                   )}
-                  <Link href="/dashboard/campaigns">
-                    <Button variant="outline" size="sm">Use</Button>
-                  </Link>
+                  <Link href="/dashboard/campaigns"><Button variant="outline" size="sm">Use</Button></Link>
                 </div>
               </CardFooter>
             </Card>
@@ -445,7 +447,7 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{isQr ? 'QR Email Preview' : 'Email Template Preview'}</DialogTitle>
+            <DialogTitle>{activeTemplate && isQrTemplate(activeTemplate) ? 'QR Email Preview' : 'Email Template Preview'}</DialogTitle>
             <DialogDescription>Exactly how this simulation renders in a recipient&apos;s inbox, with sample data filled in.</DialogDescription>
           </DialogHeader>
           {activeTemplate && (
@@ -454,18 +456,10 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
                 <div><span className="text-slate-400">From:</span> {activeTemplate.sender_name || 'IT Security Team'} &lt;security@yourcompany.com&gt;</div>
                 <div><span className="text-slate-400">Subject:</span> {activeTemplate.subject}</div>
               </div>
-              <iframe
-                title="Email preview"
-                sandbox=""
-                srcDoc={renderTemplateEmailHtml(activeTemplate)}
-                className="w-full bg-white"
-                style={{ height: '480px', border: 'none' }}
-              />
+              <iframe title="Email preview" sandbox="" srcDoc={renderTemplateEmailHtml(activeTemplate)} className="w-full bg-white" style={{ height: '480px', border: 'none' }} />
             </div>
           )}
-          <DialogFooter>
-            <Button size="sm" onClick={() => setPreviewOpen(false)}>Close Preview</Button>
-          </DialogFooter>
+          <DialogFooter><Button size="sm" onClick={() => setPreviewOpen(false)}>Close Preview</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -481,12 +475,17 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleUpdateTemplate} className="space-y-4 text-xs font-semibold">
-            <div className={isQr ? '' : 'grid grid-cols-2 gap-4'}>
+            {isQrEdit && (
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
+                <QrCodeIcon className="h-3 w-3" /> QR Phishing template
+              </div>
+            )}
+            <div className={isQrEdit ? '' : 'grid grid-cols-2 gap-4'}>
               <div>
                 <label className="block text-slate-700 mb-1">Scenario Label Name</label>
                 <Input required placeholder="e.g. Payslip is ready – scan to view" value={editTemp.name} onChange={(e) => setEditTemp({ ...editTemp, name: e.target.value })} />
               </div>
-              {!isQr && (
+              {!isQrEdit && (
                 <div>
                   <label className="block text-slate-700 mb-1">Delivery Type</label>
                   <Select value={editTemp.category} onChange={(e) => setEditTemp({ ...editTemp, category: e.target.value })}>
@@ -498,14 +497,12 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
               )}
             </div>
 
-            {!isQr && (
-              <div>
-                <label className="block text-slate-700 mb-1">Theme</label>
-                <Select value={editTemp.theme} onChange={(e) => setEditTemp({ ...editTemp, theme: e.target.value })}>
-                  {THEME_OPTIONS.map((theme) => (<option key={theme} value={theme}>{theme}</option>))}
-                </Select>
-              </div>
-            )}
+            <div>
+              <label className="block text-slate-700 mb-1">Subcategory</label>
+              <Select value={editTemp.theme} onChange={(e) => setEditTemp({ ...editTemp, theme: e.target.value })}>
+                {(isQrEdit ? QR_THEMES : THEME_OPTIONS).map((theme) => (<option key={theme} value={theme}>{theme}</option>))}
+              </Select>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
               <div>
@@ -534,13 +531,8 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
 
             <div>
               <label className="block text-slate-700 mb-1">Email Body Content</label>
-              <VisualTemplateEditor
-                value={editTemp.body}
-                onChange={(body) => setEditTemp((prev) => ({ ...prev, body }))}
-                resetKey={editingId || editMode}
-                enableQr={isQr}
-              />
-              {isQr && <p className="text-[10px] text-slate-400 mt-1 font-normal">Use the QR button in the toolbar to place the scannable code; it is unique per recipient when sent.</p>}
+              <VisualTemplateEditor value={editTemp.body} onChange={(body) => setEditTemp((prev) => ({ ...prev, body }))} resetKey={editingId || editMode} enableQr={isQrEdit} />
+              {isQrEdit && <p className="text-[10px] text-slate-400 mt-1 font-normal">Use the QR button in the toolbar to place the scannable code; it is unique per recipient when sent.</p>}
             </div>
 
             <DialogFooter>
@@ -555,12 +547,26 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{isQr ? 'Create QR Phishing Template' : 'Craft Simulation Scenario'}</DialogTitle>
-            <DialogDescription>{isQr ? 'Build a simulated email that contains a trackable QR code.' : 'Create a custom template payload mapping to company tools.'}</DialogDescription>
+            <DialogTitle>Craft Simulation Scenario</DialogTitle>
+            <DialogDescription>Create a custom email or QR phishing template.</DialogDescription>
           </DialogHeader>
 
-          {!isQr && (
-            <div className="flex border-b border-slate-200 mb-4">
+          {/* Channel chooser */}
+          <div className="grid grid-cols-2 gap-2">
+            {([['email', 'Email Phishing', Mail], ['qr', 'QR Phishing', QrCodeIcon]] as const).map(([val, label, Icon]) => {
+              const active = createChannel === val;
+              return (
+                <button key={val} type="button" onClick={() => switchCreateChannel(val)}
+                  className={`flex items-center gap-2 rounded-lg border p-2.5 text-xs font-bold transition-all ${active ? 'border-primary bg-primary/5 text-primary ring-1 ring-primary/30' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}>
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-md ${active ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'}`}><Icon className="h-3.5 w-3.5" /></span>
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          {!isQrCreate && (
+            <div className="flex border-b border-slate-200">
               <button type="button" className={`flex-1 py-2 text-center text-xs font-semibold border-b-2 transition-all ${creationMode === 'manual' ? 'border-primary text-primary font-bold' : 'border-transparent text-slate-500 hover:text-slate-700'}`} onClick={() => setCreationMode('manual')}>
                 Manual Builder
               </button>
@@ -570,8 +576,8 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
             </div>
           )}
 
-          {!isQr && creationMode === 'ai' && (
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4 text-xs">
+          {!isQrCreate && creationMode === 'ai' && (
+            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
               <label className="block text-slate-700 font-bold mb-1.5">Select Occasion Theme</label>
               <div className="flex gap-2">
                 <Select value={aiOccasion} onChange={(e) => setAiOccasion(e.target.value)} className="flex-1">
@@ -579,10 +585,8 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
                   <option value="Holi">Holi (Festival of Colors)</option>
                   <option value="Christmas">Christmas Holiday Season</option>
                   <option value="New Year">New Year Bonus Announcements</option>
-                  <option value="Independence Day">Independence Day Holidays</option>
                   <option value="Cyber Security Awareness">Cyber Security Awareness Month</option>
                   <option value="Phishing Awareness">Authenticator/MFA Phishing Test</option>
-                  <option value="Company Announcements">Organizational Restructuring</option>
                   <option value="Password Security">Mandatory Password Expired Reset</option>
                   <option value="Data Privacy">GDPR/SOC2 Declaration</option>
                 </Select>
@@ -591,17 +595,16 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
                   {generating ? 'Drafting...' : 'Generate'}
                 </Button>
               </div>
-              <p className="text-[10px] text-slate-400 mt-1">Uses Google Gemini AI to draft contextually relevant subject headers, body copies, and image tags.</p>
             </div>
           )}
 
           <form onSubmit={handleCreateTemplate} className="space-y-4 text-xs font-semibold">
-            <div className={isQr ? '' : 'grid grid-cols-2 gap-4'}>
+            <div className={isQrCreate ? '' : 'grid grid-cols-2 gap-4'}>
               <div>
                 <label className="block text-slate-700 mb-1">Scenario Label Name</label>
                 <Input required placeholder="e.g. Payslip is ready – scan to view" value={newTemp.name} onChange={(e) => setNewTemp({ ...newTemp, name: e.target.value })} />
               </div>
-              {!isQr && (
+              {!isQrCreate && (
                 <div>
                   <label className="block text-slate-700 mb-1">Delivery Type</label>
                   <Select value={newTemp.category} onChange={(e) => setNewTemp({ ...newTemp, category: e.target.value })}>
@@ -613,14 +616,12 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
               )}
             </div>
 
-            {!isQr && (
-              <div>
-                <label className="block text-slate-700 mb-1">Theme</label>
-                <Select value={newTemp.theme} onChange={(e) => setNewTemp({ ...newTemp, theme: e.target.value })}>
-                  {THEME_OPTIONS.map((theme) => (<option key={theme} value={theme}>{theme}</option>))}
-                </Select>
-              </div>
-            )}
+            <div>
+              <label className="block text-slate-700 mb-1">Subcategory</label>
+              <Select value={newTemp.theme} onChange={(e) => setNewTemp({ ...newTemp, theme: e.target.value })}>
+                {(isQrCreate ? QR_THEMES : THEME_OPTIONS).map((theme) => (<option key={theme} value={theme}>{theme}</option>))}
+              </Select>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
               <div>
@@ -652,13 +653,8 @@ export function TemplatesManager({ mode }: { mode: Mode }) {
 
             <div>
               <label className="block text-slate-700 mb-1">Email Body Content</label>
-              <VisualTemplateEditor
-                value={newTemp.body}
-                onChange={(body) => setNewTemp((prev) => ({ ...prev, body }))}
-                resetKey={createEditorKey}
-                enableQr={isQr}
-              />
-              {isQr && <p className="text-[10px] text-slate-400 mt-1 font-normal">Use the QR button in the toolbar to place the scannable code; it is unique per recipient when sent.</p>}
+              <VisualTemplateEditor value={newTemp.body} onChange={(body) => setNewTemp((prev) => ({ ...prev, body }))} resetKey={createEditorKey} enableQr={isQrCreate} />
+              {isQrCreate && <p className="text-[10px] text-slate-400 mt-1 font-normal">Use the QR button in the toolbar to place the scannable code; it is unique per recipient when sent.</p>}
             </div>
 
             <DialogFooter>

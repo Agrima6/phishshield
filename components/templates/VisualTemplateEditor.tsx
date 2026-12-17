@@ -48,6 +48,10 @@ export function VisualTemplateEditor({ value, onChange, resetKey, height = 360, 
     : VARIABLES;
   const [mode, setMode] = useState<'visual' | 'html'>('visual');
   const [htmlDraft, setHtmlDraft] = useState(value);
+  // Tracks the last resetKey we rebuilt for, so we can tell a genuine
+  // "load a different document" (resetKey changed → use the new `value`)
+  // apart from a plain visual/html mode flip (→ keep the edited htmlDraft).
+  const lastResetKeyRef = useRef(resetKey);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pendingImgRef = useRef<HTMLImageElement | null>(null);
@@ -67,8 +71,14 @@ export function VisualTemplateEditor({ value, onChange, resetKey, height = 360, 
     if (!iframe) return;
     const doc = iframe.contentDocument;
     if (!doc) return;
+    // On a resetKey change the parent handed us a new document to load, so
+    // take the fresh `value`; on a mode flip keep the in-progress htmlDraft.
+    const resetChanged = lastResetKeyRef.current !== resetKey;
+    lastResetKeyRef.current = resetKey;
+    const source = resetChanged ? (value || '') : htmlDraft;
+    if (resetChanged && source !== htmlDraft) setHtmlDraft(source);
     doc.open();
-    doc.write(htmlDraft || '<html><body></body></html>');
+    doc.write(source || '<html><body></body></html>');
     doc.close();
     // Absolute-ize any already-relative /static/uploads/... src so images
     // actually render inside the iframe (which has its own origin context).
