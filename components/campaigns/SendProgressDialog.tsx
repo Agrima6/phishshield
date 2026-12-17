@@ -41,14 +41,11 @@ export function SendProgressDialog({
           const total = sp.total || 0;
           const pct = total ? Math.min(100, Math.round((processed / total) * 100)) : 0;
           const indeterminate = !done && !error && processed === 0;
-          const planeLeft = indeterminate ? 6 : Math.min(96, Math.max(2, pct));
           return (
             <div className="py-2">
               <style>{`
-                @keyframes ws-shimmer { 0% { transform: translateX(-120%);} 100% { transform: translateX(320%);} }
-                @keyframes ws-fly { 0%,100% { transform: translateY(-50%) rotate(-8deg);} 50% { transform: translateY(-62%) rotate(-2deg);} }
-                @keyframes ws-pop { 0% { transform: scale(0.3); opacity: 0;} 60% { transform: scale(1.12);} 100% { transform: scale(1); opacity: 1;} }
-                @keyframes ws-ring { 0% { transform: scale(0.6); opacity: 0.55;} 100% { transform: scale(1.9); opacity: 0;} }
+                @keyframes ws-shimmer { 0% { transform: translateX(-130%);} 100% { transform: translateX(430%);} }
+                @keyframes ws-pop { 0% { transform: scale(0.4); opacity: 0;} 60% { transform: scale(1.1);} 100% { transform: scale(1); opacity: 1;} }
               `}</style>
 
               <DialogHeader>
@@ -79,47 +76,28 @@ export function SendProgressDialog({
                 </div>
               </div>
 
-              <div className="relative mt-3 mb-1 h-3 w-full">
-                <div className="absolute inset-0 rounded-full bg-slate-100 overflow-hidden">
-                  {indeterminate ? (
-                    <div className="absolute inset-y-0 w-1/3 rounded-full bg-gradient-to-r from-transparent via-primary/70 to-transparent"
-                      style={{ animation: 'ws-shimmer 1.1s ease-in-out infinite' }} />
-                  ) : (
-                    <div
-                      className={`relative h-full rounded-full transition-all duration-500 ease-out ${done ? 'bg-emerald-500' : error ? 'bg-amber-500' : 'bg-primary'}`}
-                      style={{ width: `${done ? 100 : pct}%` }}
-                    >
-                      {!done && !error && (
-                        <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-r from-transparent to-white/40"
-                          style={{ animation: 'ws-shimmer 1.4s linear infinite' }} />
-                      )}
-                    </div>
-                  )}
-                </div>
-                {!done && (
-                  <div className="absolute top-1/2 -translate-y-1/2 -ml-3 transition-all duration-500 ease-out" style={{ left: `${planeLeft}%` }}>
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow ring-1 ring-slate-200"
-                      style={{ animation: 'ws-fly 1.6s ease-in-out infinite' }}>
-                      <Send className={`h-3.5 w-3.5 ${error ? 'text-amber-500' : 'text-primary'}`} style={{ transform: 'rotate(-12deg)' }} />
-                    </div>
-                  </div>
+              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                {indeterminate ? (
+                  <div className="h-full w-1/3 rounded-full bg-primary/70" style={{ animation: 'ws-shimmer 1.2s ease-in-out infinite' }} />
+                ) : (
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ease-out ${done ? 'bg-emerald-500' : error ? 'bg-amber-500' : 'bg-primary'}`}
+                    style={{ width: `${done ? 100 : pct}%` }}
+                  />
                 )}
               </div>
 
               {done && (
-                <div className="mt-6 flex flex-col items-center text-center">
-                  <div className="relative mb-3">
-                    <span className="absolute inset-0 rounded-full bg-emerald-400" style={{ animation: 'ws-ring 1.1s ease-out forwards' }} />
-                    <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-200" style={{ animation: 'ws-pop 0.45s ease-out' }}>
-                      <CheckCircle2 className="h-8 w-8 text-emerald-500" />
-                    </div>
+                <div className="mt-5 flex items-center gap-2.5 rounded-lg bg-emerald-50 px-3 py-2.5 ring-1 ring-emerald-100">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" style={{ animation: 'ws-pop 0.4s ease-out' }} />
+                  <div>
+                    <p className="text-sm font-semibold text-emerald-800">
+                      {total ? `Sent to all ${total} recipient${total === 1 ? '' : 's'}` : 'All done'}
+                    </p>
+                    {sp.failed > 0 && (
+                      <p className="text-xs text-amber-600">{sp.failed} could not be delivered — use &ldquo;Resend failed&rdquo;.</p>
+                    )}
                   </div>
-                  <p className="text-sm font-semibold text-slate-800">
-                    {total ? `Sent to all ${total} recipient${total === 1 ? '' : 's'} 🎉` : 'All done 🎉'}
-                  </p>
-                  {sp.failed > 0 && (
-                    <p className="text-xs text-amber-600 mt-1">{sp.failed} could not be delivered — use &ldquo;Resend failed&rdquo;.</p>
-                  )}
                 </div>
               )}
               {error && (
