@@ -36,7 +36,7 @@ const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
 /* --------------------------------- avatar ---------------------------------- */
 
-function WinnieAvatar({ size = 36, glow = false }: { size?: number; glow?: boolean }) {
+function ShieldyAvatar({ size = 36, glow = false }: { size?: number; glow?: boolean }) {
   return (
     <span
       className="relative inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-400 via-primary to-[#4d0d16] ring-2 ring-white/70"
@@ -57,8 +57,8 @@ function WinnieAvatar({ size = 36, glow = false }: { size?: number; glow?: boole
 
 function TypingDots() {
   return (
-    <div className="flex items-end gap-2" aria-label="Winnie is typing">
-      <WinnieAvatar size={26} />
+    <div className="flex items-end gap-2" aria-label="Shieldy is typing">
+      <ShieldyAvatar size={26} />
       <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-4 py-3 shadow-sm">
         {[0, 1, 2].map((i) => (
           <span key={i} className="h-2 w-2 rounded-full bg-slate-400" style={{ animation: `wn-dot 1.1s ${i * 0.16}s ease-in-out infinite` }} />
@@ -285,7 +285,7 @@ export function ChatbotWidget() {
         break;
       case 'identity':
         void speak(
-          [{ type: 'text', text: "I'm Winnie, your Workmate Shield assistant. I can walk you through the platform step by step, with screenshots, so you can run phishing tests without any technical know-how." }],
+          [{ type: 'text', text: "I'm Shieldy, your Workmate Shield assistant. I can walk you through the platform step by step, with screenshots, so you can run phishing tests without any technical know-how." }],
           rootChips()
         );
         break;
@@ -333,7 +333,7 @@ export function ChatbotWidget() {
       const name = userName();
       void speak(
         [
-          { type: 'text', text: `Hi${name ? ' ' + name : ''}! I'm Winnie, your Workmate Shield assistant. 👋` },
+          { type: 'text', text: `Hi${name ? ' ' + name : ''}! I'm Shieldy, your Workmate Shield assistant. 👋` },
           { type: 'text', text: "I'll show you around, step by step, with pictures. No technical knowledge needed. What would you like to do?" },
         ],
         rootChips()
@@ -415,17 +415,17 @@ export function ChatbotWidget() {
               className="mb-2 max-w-[220px] rounded-2xl rounded-br-sm border border-slate-200 bg-white px-4 py-2.5 text-left text-xs font-medium leading-snug text-slate-700 shadow-xl"
               style={{ animation: 'wn-pop .4s cubic-bezier(.34,1.56,.64,1)' }}
             >
-              Hi! I&apos;m <b className="text-primary">Winnie</b>. Stuck anywhere? I can show you how. 👋
+              Hi! I&apos;m <b className="text-primary">Shieldy</b>. Stuck anywhere? I can show you how. 👋
             </button>
           )}
           <button
             onClick={openChat}
-            aria-label="Open Winnie, your Workmate Shield assistant"
+            aria-label="Open Shieldy, your Workmate Shield assistant"
             className="relative flex h-16 w-16 items-center justify-center rounded-full shadow-xl shadow-primary/30 transition-transform duration-200 hover:scale-110 active:scale-95"
             style={{ animation: 'wn-float 3.2s ease-in-out infinite' }}
           >
             <span className="absolute inset-0 rounded-full bg-primary/40" style={{ animation: 'wn-ring 2.6s ease-out infinite' }} />
-            <WinnieAvatar size={60} glow />
+            <ShieldyAvatar size={60} glow />
             <span className="absolute right-0.5 top-0.5 h-4 w-4 rounded-full border-2 border-white bg-emerald-500" />
           </button>
         </div>
@@ -435,7 +435,7 @@ export function ChatbotWidget() {
       {open && (
         <div
           role="dialog"
-          aria-label="Chat with Winnie"
+          aria-label="Chat with Shieldy"
           className="fixed bottom-6 right-6 z-50 flex h-[640px] max-h-[88vh] w-[400px] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_30px_80px_-20px_rgba(122,18,32,.45)] max-sm:bottom-3 max-sm:right-3"
           style={{ animation: 'wn-panel .35s cubic-bezier(.22,1,.36,1)' }}
         >
@@ -443,11 +443,11 @@ export function ChatbotWidget() {
             <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-rose-300/30 blur-2xl" />
             <div className="relative flex items-center gap-3">
               <div className="relative">
-                <WinnieAvatar size={42} />
+                <ShieldyAvatar size={42} />
                 <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-primary bg-emerald-400" />
               </div>
               <div className="leading-tight">
-                <div className="text-[15px] font-bold">Winnie</div>
+                <div className="text-[15px] font-bold">Shieldy</div>
                 <div className="text-[11px] opacity-85">Your Workmate Shield assistant · Online</div>
               </div>
             </div>
@@ -459,7 +459,7 @@ export function ChatbotWidget() {
           <div ref={scrollRef} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto bg-gradient-to-b from-rose-50/50 to-slate-50 px-3.5 py-4">
             {messages.map((m) => (
               <div key={m.id} className={`flex items-end gap-2 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`} style={{ animation: 'wn-msg .35s cubic-bezier(.22,1,.36,1)' }}>
-                {m.role === 'bot' && <WinnieAvatar size={26} />}
+                {m.role === 'bot' && <ShieldyAvatar size={26} />}
                 <div
                   className={`max-w-[86%] px-3.5 py-2.5 text-[13px] leading-relaxed shadow-sm ${
                     m.role === 'user'
@@ -489,7 +489,7 @@ export function ChatbotWidget() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask me anything, e.g. how do I send a test?"
-              aria-label="Type your question for Winnie"
+              aria-label="Type your question for Shieldy"
               maxLength={300}
               className="flex-1 rounded-full border border-slate-200 bg-slate-50 px-4 py-2.5 text-[13px] outline-none transition-colors focus:border-primary focus:bg-white"
             />

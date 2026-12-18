@@ -1,6 +1,6 @@
-// Knowledge base for "Winnie", the in-app Workmate Shield assistant.
+// Knowledge base for "Shieldy", the in-app Workmate Shield assistant.
 //
-// Winnie is deliberately a local, rule-based assistant (no LLM and no keys in
+// Shieldy is deliberately a local, rule-based assistant (no LLM and no keys in
 // the browser): every answer below is written by hand, so it is always
 // accurate for this product. Each guide is a short walkthrough; steps can carry
 // a real screenshot of the platform (public/guide/*.jpg) with the button to
