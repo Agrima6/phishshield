@@ -193,7 +193,7 @@ export default function LandingClient() {
       {/* Nav: floating glass bar */}
       <header className="fixed inset-x-0 top-0 z-50 px-3 sm:px-6 pt-3 transition-all duration-500">
         <div
-          className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl border px-3 sm:px-5 transition-all duration-500 ${
+          className={`mx-auto flex max-w-[1560px] items-center justify-between rounded-2xl border px-3 sm:px-5 transition-all duration-500 ${
             scrolled
               ? 'h-[72px] border-white/70 bg-white/75 shadow-[0_10px_40px_-12px_rgba(122,18,32,.3)] backdrop-blur-2xl'
               : 'h-[88px] border-transparent bg-white/30 backdrop-blur-md'
@@ -246,7 +246,7 @@ export default function LandingClient() {
         </div>
 
         {menuOpen && (
-          <div className="mx-auto mt-2 max-w-6xl rounded-2xl border border-white/70 bg-white/90 p-3 shadow-2xl backdrop-blur-2xl md:hidden animate-[fadeInUp_0.25s_ease-out]">
+          <div className="mx-auto mt-2 max-w-[1560px] rounded-2xl border border-white/70 bg-white/90 p-3 shadow-2xl backdrop-blur-2xl md:hidden animate-[fadeInUp_0.25s_ease-out]">
             {navLinks.map((l) => (
               <a key={l.label} href={l.href} onClick={() => setMenuOpen(false)} className="block rounded-lg px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-primary/5">
                 {l.label}
@@ -264,12 +264,12 @@ export default function LandingClient() {
         <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-primary/10 blur-3xl animate-[floatSlow_12s_ease-in-out_infinite]" style={{ transform: `translateY(${parallax * 0.15}px)` }} />
         <div className="pointer-events-none absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-rose-300/20 blur-3xl animate-[floatSlow_15s_ease-in-out_infinite_1s]" />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-6 pt-40 pb-24 md:pt-48 md:pb-32 grid md:grid-cols-2 gap-14 items-center">
+        <div className="relative z-10 max-w-[1560px] mx-auto px-6 lg:px-12 pt-36 pb-12 md:pt-44 md:pb-16 grid md:grid-cols-2 gap-10 items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/10 border border-primary/15 px-3 py-1 rounded-full mb-6 animate-[fadeInUp_0.6s_ease-out]">
               <Sparkles className="h-3.5 w-3.5" /> Security Awareness Platform
             </span>
-            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6 text-slate-900 animate-[fadeInUp_0.7s_ease-out_0.1s_both]">
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] mb-6 text-slate-900 animate-[fadeInUp_0.7s_ease-out_0.1s_both]">
               Train your team to spot phishing{' '}
               <span className="text-brand-gradient">before attackers do.</span>
             </h1>
@@ -314,7 +314,7 @@ export default function LandingClient() {
       {/* The risk */}
       <section className="relative overflow-hidden bg-gradient-to-b from-white via-rose-50/40 to-white">
         <div className="pointer-events-none absolute top-10 right-1/4 h-72 w-72 rounded-full bg-primary/10 blur-3xl animate-[floatSlow_14s_ease-in-out_infinite]" />
-        <div className="relative z-10 max-w-6xl mx-auto px-6 py-24 grid md:grid-cols-2 gap-14 items-center">
+        <div className="relative z-10 max-w-[1560px] mx-auto px-6 lg:px-12 py-14 grid md:grid-cols-2 gap-10 items-center">
           <Reveal from="left">
             <div className="relative">
               <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-primary/30 to-rose-400/10 blur-2xl" />
@@ -330,7 +330,7 @@ export default function LandingClient() {
           </Reveal>
 
           <div>
-            <Reveal><span className="mb-4 inline-block text-xs font-bold uppercase tracking-[0.2em] text-primary">The risk</span></Reveal>
+            <Reveal><span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary"><TriangleAlert className="h-4 w-4" /> The risk</span></Reveal>
             <SplitHeading text="One convincing email is all it takes." highlight={['all', 'it', 'takes.']} className="mb-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-5xl" />
             <Reveal delay={150}>
               <p className="mb-9 text-base leading-relaxed text-slate-600">
@@ -358,10 +358,10 @@ export default function LandingClient() {
       {/* Features */}
       <section id="features" className="relative scroll-mt-24 overflow-hidden bg-white">
         <div className="pointer-events-none absolute left-0 top-40 h-96 w-96 rounded-full bg-primary/5 blur-3xl" />
-        <div className="relative max-w-6xl mx-auto px-6 py-24">
-          <div className="mx-auto mb-16 max-w-3xl text-center">
+        <div className="relative max-w-[1560px] mx-auto px-6 lg:px-12 py-14">
+          <div className="mx-auto mb-10 max-w-3xl text-center">
             <Reveal><span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.18em] text-primary"><ShieldCheck className="h-3.5 w-3.5" /> Platform</span></Reveal>
-            <SplitHeading text="Everything you need to run a real program" highlight={['real', 'program']} className="mb-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-6xl" />
+            <SplitHeading text="Everything you need to run a real program" highlight={['real', 'program']} className="mb-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-6xl lg:text-7xl" />
             <Reveal delay={200}>
               <p className="text-base text-slate-500 md:text-lg">Not just an email blaster. A complete awareness lifecycle, from the first simulation to the final report.</p>
             </Reveal>
@@ -376,23 +376,23 @@ export default function LandingClient() {
       {/* How it works */}
       <section id="how" className="relative scroll-mt-24 overflow-hidden bg-gradient-to-b from-white via-rose-50/50 to-white">
         <div className="pointer-events-none absolute right-0 top-20 h-96 w-96 rounded-full bg-rose-300/20 blur-3xl" />
-        <div className="relative max-w-6xl mx-auto px-6 py-24">
-          <div className="mx-auto mb-20 max-w-2xl text-center">
-            <Reveal><span className="mb-4 inline-block text-xs font-bold uppercase tracking-[0.2em] text-primary">How it works</span></Reveal>
-            <SplitHeading text="Up and running in three steps" highlight={['three', 'steps']} className="text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-6xl" />
+        <div className="relative max-w-[1560px] mx-auto px-6 lg:px-12 py-14">
+          <div className="mx-auto mb-12 max-w-3xl text-center">
+            <Reveal><span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary"><Sparkles className="h-4 w-4" /> How it works</span></Reveal>
+            <SplitHeading text="Up and running in three steps" highlight={['three', 'steps']} className="text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-6xl lg:text-7xl" />
           </div>
           <StepsInfographic />
         </div>
       </section>
 
       {/* CTA */}
-      <section className="px-4 pb-24 pt-8 sm:px-6">
+      <section className="px-4 pb-14 pt-4 sm:px-6">
         <Reveal from="scale">
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2a070d] via-[#5c0f18] to-[#9b1426] text-white shadow-[0_30px_80px_-20px_rgba(122,18,32,.7)]">
+          <div className="relative mx-auto max-w-[1560px] overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2a070d] via-[#5c0f18] to-[#9b1426] text-white shadow-[0_30px_80px_-20px_rgba(122,18,32,.7)]">
             <DotGrid dotColor="rgba(255,255,255,0.35)" />
             <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-rose-500/40 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-primary/60 blur-3xl" />
-            <div className="relative z-10 grid items-center gap-10 px-8 py-14 md:grid-cols-[1.4fr_1fr] md:px-14 md:py-16">
+            <div className="relative z-10 grid items-center gap-10 px-8 py-14 md:grid-cols-[1.4fr_1fr] md:px-14 md:py-12">
               <div>
                 <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] backdrop-blur"><ShieldCheck className="h-3.5 w-3.5" /> Ready when you are</span>
                 <h2 className="mb-4 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">
@@ -421,7 +421,7 @@ export default function LandingClient() {
       <footer className="relative overflow-hidden border-t border-rose-100 bg-gradient-to-b from-rose-50/70 via-white to-rose-50/60 text-slate-800">
         <div className="pointer-events-none absolute -top-24 left-1/4 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-64 rounded-full bg-rose-300/20 blur-3xl" />
-        <div className="relative mx-auto max-w-6xl px-6 pt-16 pb-8">
+        <div className="relative mx-auto max-w-[1560px] px-6 lg:px-12 pt-12 pb-6">
           <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
             <div>
               <Link href="/" className="inline-flex items-center gap-3.5">
@@ -457,7 +457,7 @@ export default function LandingClient() {
               </ul>
             </div>
           </div>
-          <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-rose-100 pt-6 text-xs text-slate-500 sm:flex-row">
+          <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-rose-100 pt-6 text-xs text-slate-500 sm:flex-row">
             <span>© 2026 Workmate Shield. All rights reserved.</span>
             <span className="font-semibold tracking-wide text-primary">Intelligence that shields.</span>
             <button
