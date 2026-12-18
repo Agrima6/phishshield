@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Reveal, SplitHeading, CountUp, useInView } from './reveal';
 import { DotGrid } from './dot-grid';
+import { THREATS, ThreatArt, ThreatModal, type Threat } from './threats';
 import {
   SimulationArt, TrackingArt, AnalyticsArt, DirectoryArt, ScheduleArt, ReportArt,
   StepImport, StepLaunch, StepResults,
@@ -59,21 +60,6 @@ const features = [
   },
 ];
 
-
-const threats = [
-  { icon: QrCode, title: 'QR Code Phishing (Quishing)', text: 'A poster, a parcel slip or an email carries a QR code. One scan on a personal phone takes your employee past every corporate filter.', live: true, hot: true },
-  { icon: Mail, title: 'Email Phishing', text: 'Fake password resets, invoices and delivery notices that look exactly like the real thing.', live: true },
-  { icon: MessageCircle, title: 'WhatsApp & Messaging', text: 'Urgent chats from "HR" or "IT" that land where employees trust the most and think the least.', live: true },
-  { icon: KeyRound, title: 'Credential Harvesting', text: 'Cloned login pages built to capture passwords. We record the click, never the credential.', live: true },
-  { icon: Smartphone, title: 'Smishing (SMS)', text: 'Short, urgent texts with a link: bank alerts, courier fees, OTP "verifications".' },
-  { icon: PhoneCall, title: 'Vishing (Voice)', text: 'A confident caller posing as IT support or your bank, pressing for a code right now.' },
-  { icon: Crosshair, title: 'Spear Phishing', text: 'Personalised lures that use real names, roles and projects to earn instant trust.' },
-  { icon: Crown, title: 'Whaling', text: 'Attacks aimed at executives and finance heads, where a single click moves serious money.' },
-  { icon: Landmark, title: 'Business Email Compromise', text: 'A spoofed CEO or vendor asks for an urgent payment or a change of bank details.' },
-  { icon: Copy, title: 'Clone Phishing', text: 'A genuine email is copied and resent with a malicious link swapped in.' },
-  { icon: Paperclip, title: 'Malicious Attachments', text: 'Invoices, résumés and "scanned" documents that carry the payload.' },
-  { icon: Share2, title: 'Social Media Phishing', text: 'Fake recruiter, support and giveaway messages on the platforms your team uses daily.' },
-];
 
 const reasons = [
   { title: 'See your real exposure', text: 'Know exactly which teams would click before a real attacker finds out for you.' },
@@ -191,7 +177,7 @@ function StepsInfographic() {
 
 export default function LandingClient() {
   const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [openThreat, setOpenThreat] = useState<Threat | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [parallax, setParallax] = useState(0);
 
@@ -200,8 +186,6 @@ export default function LandingClient() {
       const y = window.scrollY;
       setScrolled(y > 24);
       setParallax(y);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? (y / max) * 100 : 0);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -210,9 +194,6 @@ export default function LandingClient() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900 overflow-x-hidden scroll-smooth">
-      {/* scroll progress */}
-      <div className="fixed left-0 top-0 z-[60] h-[3px] bg-gradient-to-r from-primary via-rose-500 to-primary" style={{ width: `${progress}%` }} />
-
       {/* Nav: floating glass bar */}
       <header className="fixed inset-x-0 top-0 z-50 px-3 sm:px-6 pt-3 transition-all duration-500">
         <div
@@ -390,27 +371,32 @@ export default function LandingClient() {
             </Reveal>
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {threats.map((t, i) => (
-              <Reveal key={t.title} delay={(i % 4) * 90} from="scale" className={t.hot ? 'sm:col-span-2' : ''}>
-                <div className={`group relative h-full overflow-hidden rounded-2xl border p-5 transition-all duration-500 hover:-translate-y-1.5 ${
-                  t.hot
-                    ? 'border-transparent bg-gradient-to-br from-[#2a070d] via-[#5c0f18] to-[#9b1426] text-white shadow-[0_20px_50px_-12px_rgba(122,18,32,.6)]'
-                    : 'border-white/70 bg-white/70 shadow-[0_10px_30px_-14px_rgba(122,18,32,.3)] backdrop-blur-xl hover:shadow-[0_20px_50px_-10px_rgba(225,29,72,.4)]'
-                }`}>
-                  {t.hot && <div className="pointer-events-none absolute -top-12 -right-12 h-44 w-44 rounded-full bg-rose-500/40 blur-3xl" />}
-                  <div className="relative">
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${t.hot ? 'bg-white/15 ring-1 ring-white/30' : 'bg-primary/10 text-primary'}`}><t.icon className="h-5 w-5" /></span>
-                      {t.live && (
-                        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${t.hot ? 'bg-white/15 text-white' : 'bg-emerald-50 text-emerald-700'}`}>
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" /> Live simulation
-                        </span>
-                      )}
-                    </div>
-                    <h3 className={`mb-1.5 text-[15px] font-semibold ${t.hot ? 'text-white' : 'text-slate-900'}`}>{t.title}</h3>
-                    <p className={`text-[13px] leading-relaxed ${t.hot ? 'text-white/80' : 'text-slate-500'}`}>{t.text}</p>
+            {THREATS.map((t, i) => (
+              <Reveal key={t.id} delay={(i % 4) * 90} from="scale">
+                <button
+                  type="button"
+                  onClick={() => setOpenThreat(t)}
+                  className="group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/70 bg-white/70 p-3 text-left shadow-[0_10px_30px_-14px_rgba(122,18,32,.3)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_24px_55px_-10px_rgba(225,29,72,.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                >
+                  <div className="relative h-36 shrink-0 transition-transform duration-500 group-hover:scale-[1.02]">
+                    <ThreatArt id={t.id} />
+                    {t.live && (
+                      <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" /> Live simulation
+                      </span>
+                    )}
                   </div>
-                </div>
+                  <div className="flex flex-1 flex-col px-2 pb-1 pt-3.5">
+                    <h3 className="mb-1.5 flex items-center gap-2 text-[15px] font-semibold text-slate-900">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><t.icon className="h-4 w-4" /></span>
+                      {t.title}
+                    </h3>
+                    <p className="text-[13px] leading-relaxed text-slate-500">{t.text}</p>
+                    <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold text-primary">
+                      Tap to know more <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </div>
+                </button>
               </Reveal>
             ))}
           </div>
@@ -547,6 +533,8 @@ export default function LandingClient() {
         </div>
       </footer>
 
+      {openThreat && <ThreatModal threat={openThreat} onClose={() => setOpenThreat(null)} />}
+
       <style jsx global>{`
         html { scroll-behavior: smooth; }
         .text-brand-gradient {
@@ -568,6 +556,15 @@ export default function LandingClient() {
         @keyframes lp-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
         @keyframes lp-spin { to { transform: rotate(360deg); } }
         @keyframes lp-dash { to { stroke-dashoffset: -18; } }
+        @keyframes lp-fade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes lp-modal-in { from { opacity: 0; transform: translateY(40px) scale(.92); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+        @keyframes lp-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes lp-scan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(82px); } }
+        @keyframes lp-hook { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+        @keyframes lp-ring { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(2.4); } }
+        @keyframes lp-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+        @keyframes lp-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+        @keyframes lp-clone { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(38px, 8px); } }
         @keyframes lp-fly { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(8px, -8px); } }
         @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
