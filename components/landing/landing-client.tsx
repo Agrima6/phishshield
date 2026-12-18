@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   MailWarning, Users, BarChart3, Clock, Lock,
-  ArrowRight, MousePointerClick, FileText, Sparkles, TriangleAlert, Menu, X, RotateCw, ShieldCheck, ArrowUp, Check,
+  ArrowRight, MousePointerClick, FileText, QrCode, MessageCircle, Smartphone, PhoneCall, Crosshair, Crown, Landmark, Copy, KeyRound, Paperclip, Share2, Mail, Sparkles, TriangleAlert, Menu, X, RotateCw, ShieldCheck, ArrowUp, Check,
 } from 'lucide-react';
 import { Reveal, SplitHeading, CountUp, useInView } from './reveal';
 import { DotGrid } from './dot-grid';
@@ -17,10 +17,10 @@ import {
 const features = [
   {
     icon: MailWarning,
-    title: 'Realistic Phishing Simulations',
+    title: 'Email, QR & WhatsApp Simulations',
     Art: SimulationArt,
-    description: 'Launch authorized mock campaigns using a library of real-world lures: password resets, invoices, delivery notices, and more.',
-    detail: 'Choose from a growing library of templates across IT & Security, Finance & Payroll, HR & Benefits, Productivity & Collaboration, and Shipping & Delivery themes, or write your own from scratch with a full HTML editor. Preview exactly what a recipient will see before you send, including the subject line and sender name.',
+    description: 'Launch authorized mock attacks across email, scannable QR codes and WhatsApp, using a library of real-world lures across industries.',
+    detail: 'Run the same attack across email, QR codes (every industry from healthcare to logistics) and WhatsApp. Each QR is scannable and tappable, so it works even on the phone reading the email. Choose from a growing library of templates across IT & Security, Finance & Payroll, HR & Benefits, Productivity & Collaboration, and Shipping & Delivery themes, or write your own from scratch with a full HTML editor. Preview exactly what a recipient will see before you send, including the subject line and sender name.',
   },
   {
     icon: MousePointerClick,
@@ -59,6 +59,28 @@ const features = [
   },
 ];
 
+
+const threats = [
+  { icon: QrCode, title: 'QR Code Phishing (Quishing)', text: 'A poster, a parcel slip or an email carries a QR code. One scan on a personal phone takes your employee past every corporate filter.', live: true, hot: true },
+  { icon: Mail, title: 'Email Phishing', text: 'Fake password resets, invoices and delivery notices that look exactly like the real thing.', live: true },
+  { icon: MessageCircle, title: 'WhatsApp & Messaging', text: 'Urgent chats from "HR" or "IT" that land where employees trust the most and think the least.', live: true },
+  { icon: KeyRound, title: 'Credential Harvesting', text: 'Cloned login pages built to capture passwords. We record the click, never the credential.', live: true },
+  { icon: Smartphone, title: 'Smishing (SMS)', text: 'Short, urgent texts with a link: bank alerts, courier fees, OTP "verifications".' },
+  { icon: PhoneCall, title: 'Vishing (Voice)', text: 'A confident caller posing as IT support or your bank, pressing for a code right now.' },
+  { icon: Crosshair, title: 'Spear Phishing', text: 'Personalised lures that use real names, roles and projects to earn instant trust.' },
+  { icon: Crown, title: 'Whaling', text: 'Attacks aimed at executives and finance heads, where a single click moves serious money.' },
+  { icon: Landmark, title: 'Business Email Compromise', text: 'A spoofed CEO or vendor asks for an urgent payment or a change of bank details.' },
+  { icon: Copy, title: 'Clone Phishing', text: 'A genuine email is copied and resent with a malicious link swapped in.' },
+  { icon: Paperclip, title: 'Malicious Attachments', text: 'Invoices, résumés and "scanned" documents that carry the payload.' },
+  { icon: Share2, title: 'Social Media Phishing', text: 'Fake recruiter, support and giveaway messages on the platforms your team uses daily.' },
+];
+
+const reasons = [
+  { title: 'See your real exposure', text: 'Know exactly which teams would click before a real attacker finds out for you.' },
+  { title: 'Train at the moment it matters', text: 'Every click turns into an instant lesson, so the mistake becomes the training.' },
+  { title: 'Prove it to auditors and leadership', text: 'One-click branded reports that show risk falling, round after round.' },
+];
+
 const steps = [
   { step: '01', title: 'Add your team', desc: 'Import your directory from a CSV in one go.', chips: ['CSV import', 'By department', 'Edit anytime'], Art: StepImport },
   { step: '02', title: 'Launch a simulation', desc: 'Pick a lure, choose who gets it, send now or schedule.', chips: ['Template library', 'Target anyone', 'Your own domain'], Art: StepLaunch },
@@ -72,6 +94,7 @@ const stats = [
 ];
 
 const navLinks = [
+  { href: '#threats', label: 'Threats' },
   { href: '#features', label: 'Features' },
   { href: '#how', label: 'How it works' },
   { href: '/blog', label: 'Blog' },
@@ -267,16 +290,16 @@ export default function LandingClient() {
         <div className="relative z-10 max-w-6xl mx-auto px-6 pt-36 pb-12 md:pt-44 md:pb-16 grid md:grid-cols-2 gap-10 items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/10 border border-primary/15 px-3 py-1 rounded-full mb-6 animate-[fadeInUp_0.6s_ease-out]">
-              <Sparkles className="h-3.5 w-3.5" /> Security Awareness Platform
+              <Sparkles className="h-3.5 w-3.5" /> Phishing &amp; QR-code attack simulation
             </span>
             <h1 className="text-4xl md:text-[2.75rem] font-semibold tracking-tight leading-[1.15] mb-6 text-slate-900 animate-[fadeInUp_0.7s_ease-out_0.1s_both]">
-              Train your team to spot phishing{' '}
-              <span className="text-brand-gradient">before attackers do.</span>
+              Your next breach is one click away.{' '}
+              <span className="text-brand-gradient">Make sure it isn&apos;t.</span>
             </h1>
             <p className="text-base md:text-[17px] text-slate-600 leading-relaxed mb-8 max-w-xl animate-[fadeInUp_0.7s_ease-out_0.2s_both]">
-              Workmate Shield runs authorized, realistic phishing simulations across your organization,
-              tracks who clicks in real time, and turns the results into clear risk analytics so your
-              weakest link never becomes the headline.
+              From inbox lures to QR codes on a poster, attackers only need one employee to slip once.
+              Workmate Shield simulates the attacks your people will really face, shows you exactly who
+              is exposed, and trains them on the spot, so the breach never happens to you.
             </p>
             <div className="flex flex-wrap items-center gap-4 animate-[fadeInUp_0.7s_ease-out_0.3s_both]">
               <Link
@@ -331,12 +354,12 @@ export default function LandingClient() {
 
           <div>
             <Reveal><span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary"><TriangleAlert className="h-4 w-4" /> The risk</span></Reveal>
-            <SplitHeading text="One convincing email is all it takes." highlight={['all', 'it', 'takes.']} className="mb-5 text-3xl font-semibold leading-[1.2] tracking-tight text-slate-900 md:text-4xl" />
+            <SplitHeading text="One click is all it takes." highlight={['all', 'it', 'takes.']} className="mb-5 text-3xl font-semibold leading-[1.2] tracking-tight text-slate-900 md:text-4xl" />
             <Reveal delay={150}>
               <p className="mb-9 text-base leading-relaxed text-slate-600">
-                Phishing is still the way most attackers get in. Most teams only discover how exposed
-                they are after the damage is done. Workmate Shield lets you find out first, safely,
-                with simulated attacks your people can learn from.
+                Phishing, in every form, is still how most breaches begin: stolen logins, hijacked payments,
+                ransomware. Most companies only learn how exposed they are after the damage is done.
+                Workmate Shield lets you find out first, safely, and fix it before it costs you.
               </p>
             </Reveal>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -351,6 +374,58 @@ export default function LandingClient() {
                 </Reveal>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Threat landscape */}
+      <section id="threats" className="relative scroll-mt-24 overflow-hidden bg-gradient-to-b from-white via-rose-50/50 to-white">
+        <div className="pointer-events-none absolute right-0 top-10 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
+        <div className="relative max-w-6xl mx-auto px-6 py-14">
+          <div className="mx-auto mb-10 max-w-3xl text-center">
+            <Reveal><span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary"><Crosshair className="h-4 w-4" /> Threat landscape</span></Reveal>
+            <SplitHeading text="Attackers don't use just one door. Neither should your defense." highlight={['one', 'door.']} className="mb-4 text-3xl font-semibold leading-[1.2] tracking-tight text-slate-900 md:text-4xl" />
+            <Reveal delay={200}>
+              <p className="text-base text-slate-500">Every one of these is used against companies like yours today. Your employees meet them on email, on their phones, in chats and in the physical world. If they have not practised spotting them, you are relying on luck.</p>
+            </Reveal>
+          </div>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {threats.map((t, i) => (
+              <Reveal key={t.title} delay={(i % 4) * 90} from="scale" className={t.hot ? 'sm:col-span-2' : ''}>
+                <div className={`group relative h-full overflow-hidden rounded-2xl border p-5 transition-all duration-500 hover:-translate-y-1.5 ${
+                  t.hot
+                    ? 'border-transparent bg-gradient-to-br from-[#2a070d] via-[#5c0f18] to-[#9b1426] text-white shadow-[0_20px_50px_-12px_rgba(122,18,32,.6)]'
+                    : 'border-white/70 bg-white/70 shadow-[0_10px_30px_-14px_rgba(122,18,32,.3)] backdrop-blur-xl hover:shadow-[0_20px_50px_-10px_rgba(225,29,72,.4)]'
+                }`}>
+                  {t.hot && <div className="pointer-events-none absolute -top-12 -right-12 h-44 w-44 rounded-full bg-rose-500/40 blur-3xl" />}
+                  <div className="relative">
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${t.hot ? 'bg-white/15 ring-1 ring-white/30' : 'bg-primary/10 text-primary'}`}><t.icon className="h-5 w-5" /></span>
+                      {t.live && (
+                        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${t.hot ? 'bg-white/15 text-white' : 'bg-emerald-50 text-emerald-700'}`}>
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" /> Live simulation
+                        </span>
+                      )}
+                    </div>
+                    <h3 className={`mb-1.5 text-[15px] font-semibold ${t.hot ? 'text-white' : 'text-slate-900'}`}>{t.title}</h3>
+                    <p className={`text-[13px] leading-relaxed ${t.hot ? 'text-white/80' : 'text-slate-500'}`}>{t.text}</p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {reasons.map((r, i) => (
+              <Reveal key={r.title} delay={i * 120}>
+                <div className="flex h-full gap-3 rounded-2xl border border-primary/10 bg-white/70 p-5 backdrop-blur-xl">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"><Check className="h-3.5 w-3.5" /></span>
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-900">{r.title}</h4>
+                    <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{r.text}</p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
@@ -394,11 +469,11 @@ export default function LandingClient() {
             <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-primary/60 blur-3xl" />
             <div className="relative z-10 grid items-center gap-10 px-8 py-14 md:grid-cols-[1.4fr_1fr] md:px-14 md:py-12">
               <div>
-                <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] backdrop-blur"><ShieldCheck className="h-3.5 w-3.5" /> Ready when you are</span>
+                <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] backdrop-blur"><ShieldCheck className="h-3.5 w-3.5" /> Don&apos;t wait for a real attack</span>
                 <h2 className="mb-4 text-2xl font-semibold leading-snug tracking-tight md:text-3xl">
-                  Your people are your first line of defense. Make sure they&apos;re ready.
+                  Every day untrained is a day you&apos;re exposed. Fix it today.
                 </h2>
-                <p className="max-w-lg text-sm leading-relaxed text-white/75">Launch your first simulation in minutes and see exactly where your team stands.</p>
+                <p className="max-w-lg text-sm leading-relaxed text-white/75">Launch your first simulation in minutes. See who would click, train them instantly, and show leadership the risk going down.</p>
               </div>
               <div className="flex flex-col gap-3 md:items-end">
                 <Link
@@ -438,6 +513,7 @@ export default function LandingClient() {
             <div>
               <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-primary">Product</h4>
               <ul className="space-y-3 text-sm text-slate-600">
+                <li><a href="#threats" className="transition-colors hover:text-primary">Threats</a></li>
                 <li><a href="#features" className="transition-colors hover:text-primary">Features</a></li>
                 <li><a href="#how" className="transition-colors hover:text-primary">How it works</a></li>
                 <li><Link href="/blog" className="transition-colors hover:text-primary">Blog</Link></li>
