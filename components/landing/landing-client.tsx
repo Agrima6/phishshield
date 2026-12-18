@@ -142,7 +142,7 @@ function StepsInfographic() {
         {steps.map((s, i) => (
           <Reveal key={s.step} delay={i * 220} from="up">
             <div className="relative flex flex-col items-center text-center">
-              <span className="relative z-10 flex h-[70px] w-[70px] items-center justify-center rounded-full bg-gradient-to-br from-primary to-rose-600 text-xl font-extrabold text-white shadow-[0_8px_30px_-4px_rgba(225,29,72,.6)] ring-8 ring-white">
+              <span className="relative z-10 flex h-[70px] w-[70px] items-center justify-center rounded-full bg-gradient-to-br from-primary to-rose-600 text-xl font-bold text-white shadow-[0_8px_30px_-4px_rgba(225,29,72,.6)] ring-8 ring-white">
                 <span className="absolute inset-0 rounded-full bg-primary/40" style={{ animation: visible ? `lp-pulse 2.4s ${i * 0.5}s ease-out infinite` : 'none' }} />
                 <span className="relative">{s.step}</span>
               </span>
@@ -193,7 +193,7 @@ export default function LandingClient() {
       {/* Nav: floating glass bar */}
       <header className="fixed inset-x-0 top-0 z-50 px-3 sm:px-6 pt-3 transition-all duration-500">
         <div
-          className={`mx-auto flex max-w-[1560px] items-center justify-between rounded-2xl border px-3 sm:px-5 transition-all duration-500 ${
+          className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl border px-3 sm:px-5 transition-all duration-500 ${
             scrolled
               ? 'h-[72px] border-white/70 bg-white/75 shadow-[0_10px_40px_-12px_rgba(122,18,32,.3)] backdrop-blur-2xl'
               : 'h-[88px] border-transparent bg-white/30 backdrop-blur-md'
@@ -209,7 +209,7 @@ export default function LandingClient() {
               className={`rounded-full shadow-[0_6px_24px_-4px_rgba(122,18,32,.55)] ring-2 ring-white transition-all duration-500 ${scrolled ? 'h-[54px] w-[54px]' : 'h-[68px] w-[68px]'}`}
             />
             <span className="leading-tight">
-              <span className="block text-[17px] font-extrabold tracking-wide text-slate-900">
+              <span className="block text-[17px] font-bold tracking-wide text-slate-900">
                 WORKMATE <span className="text-primary">SHIELD</span>
               </span>
               <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Security awareness platform</span>
@@ -246,7 +246,7 @@ export default function LandingClient() {
         </div>
 
         {menuOpen && (
-          <div className="mx-auto mt-2 max-w-[1560px] rounded-2xl border border-white/70 bg-white/90 p-3 shadow-2xl backdrop-blur-2xl md:hidden animate-[fadeInUp_0.25s_ease-out]">
+          <div className="mx-auto mt-2 max-w-6xl rounded-2xl border border-white/70 bg-white/90 p-3 shadow-2xl backdrop-blur-2xl md:hidden animate-[fadeInUp_0.25s_ease-out]">
             {navLinks.map((l) => (
               <a key={l.label} href={l.href} onClick={() => setMenuOpen(false)} className="block rounded-lg px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-primary/5">
                 {l.label}
@@ -264,16 +264,16 @@ export default function LandingClient() {
         <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-primary/10 blur-3xl animate-[floatSlow_12s_ease-in-out_infinite]" style={{ transform: `translateY(${parallax * 0.15}px)` }} />
         <div className="pointer-events-none absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-rose-300/20 blur-3xl animate-[floatSlow_15s_ease-in-out_infinite_1s]" />
 
-        <div className="relative z-10 max-w-[1560px] mx-auto px-6 lg:px-12 pt-36 pb-12 md:pt-44 md:pb-16 grid md:grid-cols-2 gap-10 items-center">
+        <div className="relative z-10 max-w-6xl mx-auto px-6 pt-36 pb-12 md:pt-44 md:pb-16 grid md:grid-cols-2 gap-10 items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/10 border border-primary/15 px-3 py-1 rounded-full mb-6 animate-[fadeInUp_0.6s_ease-out]">
               <Sparkles className="h-3.5 w-3.5" /> Security Awareness Platform
             </span>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] mb-6 text-slate-900 animate-[fadeInUp_0.7s_ease-out_0.1s_both]">
+            <h1 className="text-4xl md:text-[2.75rem] font-semibold tracking-tight leading-[1.15] mb-6 text-slate-900 animate-[fadeInUp_0.7s_ease-out_0.1s_both]">
               Train your team to spot phishing{' '}
               <span className="text-brand-gradient">before attackers do.</span>
             </h1>
-            <p className="text-lg text-slate-600 leading-relaxed mb-8 max-w-xl animate-[fadeInUp_0.7s_ease-out_0.2s_both]">
+            <p className="text-base md:text-[17px] text-slate-600 leading-relaxed mb-8 max-w-xl animate-[fadeInUp_0.7s_ease-out_0.2s_both]">
               Workmate Shield runs authorized, realistic phishing simulations across your organization,
               tracks who clicks in real time, and turns the results into clear risk analytics so your
               weakest link never becomes the headline.
@@ -314,7 +314,7 @@ export default function LandingClient() {
       {/* The risk */}
       <section className="relative overflow-hidden bg-gradient-to-b from-white via-rose-50/40 to-white">
         <div className="pointer-events-none absolute top-10 right-1/4 h-72 w-72 rounded-full bg-primary/10 blur-3xl animate-[floatSlow_14s_ease-in-out_infinite]" />
-        <div className="relative z-10 max-w-[1560px] mx-auto px-6 lg:px-12 py-14 grid md:grid-cols-2 gap-10 items-center">
+        <div className="relative z-10 max-w-6xl mx-auto px-6 py-14 grid md:grid-cols-2 gap-10 items-center">
           <Reveal from="left">
             <div className="relative">
               <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-primary/30 to-rose-400/10 blur-2xl" />
@@ -331,7 +331,7 @@ export default function LandingClient() {
 
           <div>
             <Reveal><span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary"><TriangleAlert className="h-4 w-4" /> The risk</span></Reveal>
-            <SplitHeading text="One convincing email is all it takes." highlight={['all', 'it', 'takes.']} className="mb-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-5xl" />
+            <SplitHeading text="One convincing email is all it takes." highlight={['all', 'it', 'takes.']} className="mb-5 text-3xl font-semibold leading-[1.2] tracking-tight text-slate-900 md:text-4xl" />
             <Reveal delay={150}>
               <p className="mb-9 text-base leading-relaxed text-slate-600">
                 Phishing is still the way most attackers get in. Most teams only discover how exposed
@@ -343,7 +343,7 @@ export default function LandingClient() {
               {stats.map((s, i) => (
                 <Reveal key={s.label} delay={250 + i * 120} from="scale">
                   <div className="h-full rounded-2xl border border-white/70 bg-white/70 p-4 shadow-[0_10px_30px_-12px_rgba(122,18,32,.3)] backdrop-blur-xl">
-                    <div className="mb-1.5 text-3xl font-extrabold text-brand-gradient">
+                    <div className="mb-1.5 text-3xl font-semibold text-brand-gradient">
                       <CountUp prefix={s.prefix} value={s.value} suffix={s.suffix} />
                     </div>
                     <div className="text-xs leading-snug text-slate-500">{s.label}</div>
@@ -358,10 +358,10 @@ export default function LandingClient() {
       {/* Features */}
       <section id="features" className="relative scroll-mt-24 overflow-hidden bg-white">
         <div className="pointer-events-none absolute left-0 top-40 h-96 w-96 rounded-full bg-primary/5 blur-3xl" />
-        <div className="relative max-w-[1560px] mx-auto px-6 lg:px-12 py-14">
+        <div className="relative max-w-6xl mx-auto px-6 py-14">
           <div className="mx-auto mb-10 max-w-3xl text-center">
             <Reveal><span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.18em] text-primary"><ShieldCheck className="h-3.5 w-3.5" /> Platform</span></Reveal>
-            <SplitHeading text="Everything you need to run a real program" highlight={['real', 'program']} className="mb-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-6xl lg:text-7xl" />
+            <SplitHeading text="Everything you need to run a real program" highlight={['real', 'program']} className="mb-5 text-3xl font-semibold leading-[1.2] tracking-tight text-slate-900 md:text-4xl" />
             <Reveal delay={200}>
               <p className="text-base text-slate-500 md:text-lg">Not just an email blaster. A complete awareness lifecycle, from the first simulation to the final report.</p>
             </Reveal>
@@ -376,10 +376,10 @@ export default function LandingClient() {
       {/* How it works */}
       <section id="how" className="relative scroll-mt-24 overflow-hidden bg-gradient-to-b from-white via-rose-50/50 to-white">
         <div className="pointer-events-none absolute right-0 top-20 h-96 w-96 rounded-full bg-rose-300/20 blur-3xl" />
-        <div className="relative max-w-[1560px] mx-auto px-6 lg:px-12 py-14">
+        <div className="relative max-w-6xl mx-auto px-6 py-14">
           <div className="mx-auto mb-12 max-w-3xl text-center">
             <Reveal><span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary"><Sparkles className="h-4 w-4" /> How it works</span></Reveal>
-            <SplitHeading text="Up and running in three steps" highlight={['three', 'steps']} className="text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-6xl lg:text-7xl" />
+            <SplitHeading text="Up and running in three steps" highlight={['three', 'steps']} className="text-3xl font-semibold leading-[1.2] tracking-tight text-slate-900 md:text-4xl" />
           </div>
           <StepsInfographic />
         </div>
@@ -388,14 +388,14 @@ export default function LandingClient() {
       {/* CTA */}
       <section className="px-4 pb-14 pt-4 sm:px-6">
         <Reveal from="scale">
-          <div className="relative mx-auto max-w-[1560px] overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2a070d] via-[#5c0f18] to-[#9b1426] text-white shadow-[0_30px_80px_-20px_rgba(122,18,32,.7)]">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2a070d] via-[#5c0f18] to-[#9b1426] text-white shadow-[0_30px_80px_-20px_rgba(122,18,32,.7)]">
             <DotGrid dotColor="rgba(255,255,255,0.35)" />
             <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-rose-500/40 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-primary/60 blur-3xl" />
             <div className="relative z-10 grid items-center gap-10 px-8 py-14 md:grid-cols-[1.4fr_1fr] md:px-14 md:py-12">
               <div>
                 <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] backdrop-blur"><ShieldCheck className="h-3.5 w-3.5" /> Ready when you are</span>
-                <h2 className="mb-4 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">
+                <h2 className="mb-4 text-2xl font-semibold leading-snug tracking-tight md:text-3xl">
                   Your people are your first line of defense. Make sure they&apos;re ready.
                 </h2>
                 <p className="max-w-lg text-sm leading-relaxed text-white/75">Launch your first simulation in minutes and see exactly where your team stands.</p>
@@ -421,12 +421,12 @@ export default function LandingClient() {
       <footer className="relative overflow-hidden border-t border-rose-100 bg-gradient-to-b from-rose-50/70 via-white to-rose-50/60 text-slate-800">
         <div className="pointer-events-none absolute -top-24 left-1/4 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-64 rounded-full bg-rose-300/20 blur-3xl" />
-        <div className="relative mx-auto max-w-[1560px] px-6 lg:px-12 pt-12 pb-6">
+        <div className="relative mx-auto max-w-6xl px-6 pt-12 pb-6">
           <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
             <div>
               <Link href="/" className="inline-flex items-center gap-3.5">
                 <Image src="/workmate-shield-logo-lg.png" alt="Workmate Shield" width={120} height={120} className="h-16 w-16 rounded-full ring-2 ring-white shadow-[0_6px_28px_-4px_rgba(122,18,32,.55)]" />
-                <span className="text-lg font-extrabold tracking-wide text-slate-900">WORKMATE <span className="text-primary">SHIELD</span></span>
+                <span className="text-lg font-bold tracking-wide text-slate-900">WORKMATE <span className="text-primary">SHIELD</span></span>
               </Link>
               <p className="mt-5 max-w-xs text-sm leading-relaxed text-slate-500">
                 Authorized phishing simulations, live click tracking and risk analytics that turn your people into your strongest defense.
