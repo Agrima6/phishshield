@@ -418,51 +418,52 @@ export default function LandingClient() {
       </section>
 
       {/* Footer */}
-      <footer className="relative overflow-hidden bg-[#14040a] text-white">
-        <div className="pointer-events-none absolute -top-32 left-1/3 h-72 w-72 rounded-full bg-primary/30 blur-3xl" />
+      <footer className="relative overflow-hidden border-t border-rose-100 bg-gradient-to-b from-rose-50/70 via-white to-rose-50/60 text-slate-800">
+        <div className="pointer-events-none absolute -top-24 left-1/4 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-64 rounded-full bg-rose-300/20 blur-3xl" />
         <div className="relative mx-auto max-w-6xl px-6 pt-16 pb-8">
           <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
             <div>
               <Link href="/" className="inline-flex items-center gap-3.5">
-                <Image src="/workmate-shield-logo-lg.png" alt="Workmate Shield" width={120} height={120} className="h-16 w-16 rounded-full ring-2 ring-white/20 shadow-[0_6px_30px_-4px_rgba(225,29,72,.6)]" />
-                <span className="text-lg font-extrabold tracking-wide">WORKMATE <span className="text-rose-400">SHIELD</span></span>
+                <Image src="/workmate-shield-logo-lg.png" alt="Workmate Shield" width={120} height={120} className="h-16 w-16 rounded-full ring-2 ring-white shadow-[0_6px_28px_-4px_rgba(122,18,32,.55)]" />
+                <span className="text-lg font-extrabold tracking-wide text-slate-900">WORKMATE <span className="text-primary">SHIELD</span></span>
               </Link>
-              <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">
+              <p className="mt-5 max-w-xs text-sm leading-relaxed text-slate-500">
                 Authorized phishing simulations, live click tracking and risk analytics that turn your people into your strongest defense.
               </p>
-              <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/70">
+              <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-primary shadow-sm backdrop-blur">
                 <Lock className="h-3 w-3" /> Internal, authorized security-awareness use only
               </p>
             </div>
             <div>
-              <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-white/50">Product</h4>
-              <ul className="space-y-3 text-sm text-white/75">
-                <li><a href="#features" className="transition-colors hover:text-rose-300">Features</a></li>
-                <li><a href="#how" className="transition-colors hover:text-rose-300">How it works</a></li>
-                <li><Link href="/blog" className="transition-colors hover:text-rose-300">Blog</Link></li>
+              <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-primary">Product</h4>
+              <ul className="space-y-3 text-sm text-slate-600">
+                <li><a href="#features" className="transition-colors hover:text-primary">Features</a></li>
+                <li><a href="#how" className="transition-colors hover:text-primary">How it works</a></li>
+                <li><Link href="/blog" className="transition-colors hover:text-primary">Blog</Link></li>
               </ul>
             </div>
             <div>
-              <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-white/50">Account</h4>
-              <ul className="space-y-3 text-sm text-white/75">
-                <li><Link href="/auth/login" className="transition-colors hover:text-rose-300">Sign In</Link></li>
-                <li><Link href="/register" className="transition-colors hover:text-rose-300">Get Started</Link></li>
+              <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-primary">Account</h4>
+              <ul className="space-y-3 text-sm text-slate-600">
+                <li><Link href="/auth/login" className="transition-colors hover:text-primary">Sign In</Link></li>
+                <li><Link href="/register" className="transition-colors hover:text-primary">Get Started</Link></li>
               </ul>
             </div>
             <div>
-              <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-white/50">Legal</h4>
-              <ul className="space-y-3 text-sm text-white/75">
-                <li><Link href="/privacy" className="transition-colors hover:text-rose-300">Privacy Policy</Link></li>
+              <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-primary">Legal</h4>
+              <ul className="space-y-3 text-sm text-slate-600">
+                <li><Link href="/privacy" className="transition-colors hover:text-primary">Privacy Policy</Link></li>
               </ul>
             </div>
           </div>
-          <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row">
+          <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-rose-100 pt-6 text-xs text-slate-500 sm:flex-row">
             <span>© 2026 Workmate Shield. All rights reserved.</span>
-            <span className="font-semibold tracking-wide text-white/60">Intelligence that shields.</span>
+            <span className="font-semibold tracking-wide text-primary">Intelligence that shields.</span>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-white/80 px-3.5 py-1.5 font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground cursor-pointer"
             >
               Back to top <ArrowUp className="h-3.5 w-3.5" />
             </button>
