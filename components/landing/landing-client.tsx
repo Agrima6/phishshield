@@ -1,127 +1,277 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
   MailWarning, Users, BarChart3, Clock, Lock,
-  ArrowRight, MousePointerClick, GraduationCap, FileText, Sparkles, TriangleAlert, X,
+  ArrowRight, MousePointerClick, FileText, Sparkles, TriangleAlert, Menu, X, RotateCw, ShieldCheck, ArrowUp, Check,
 } from 'lucide-react';
-import { Reveal } from './reveal';
+import { Reveal, SplitHeading, CountUp, useInView } from './reveal';
 import { DotGrid } from './dot-grid';
+import {
+  SimulationArt, TrackingArt, AnalyticsArt, DirectoryArt, ScheduleArt, ReportArt,
+  StepImport, StepLaunch, StepResults,
+} from './illustrations';
 
 const features = [
   {
     icon: MailWarning,
     title: 'Realistic Phishing Simulations',
+    Art: SimulationArt,
     description: 'Launch authorized mock campaigns using a library of real-world lures: password resets, invoices, delivery notices, and more.',
     detail: 'Choose from a growing library of templates across IT & Security, Finance & Payroll, HR & Benefits, Productivity & Collaboration, and Shipping & Delivery themes, or write your own from scratch with a full HTML editor. Preview exactly what a recipient will see before you send, including the subject line and sender name.',
   },
   {
     icon: MousePointerClick,
     title: 'Real-Time Click Tracking',
+    Art: TrackingArt,
     description: 'See exactly who opened, clicked, or reported a simulated attack the moment it happens, down to device and location.',
     detail: 'Every open and click is logged the instant it happens, along with device type, operating system, and IP address. Built-in bot and scanner filtering keeps automated email security tools from skewing your results, so the numbers reflect real human behavior.',
   },
   {
     icon: BarChart3,
     title: 'Department Risk Analytics',
+    Art: AnalyticsArt,
     description: 'Spot your most at-risk teams with live vigilance scores, click-rate trends, and recent risk event feeds.',
     detail: 'A vigilance score gauge, a department-by-department click-rate chart, and a campaign performance trend line give you a clear read on organizational risk at a glance, not just a spreadsheet of raw numbers.',
   },
   {
     icon: Users,
     title: 'Employee Directory & Targeting',
+    Art: DirectoryArt,
     description: 'Organize your workforce by department, filter and target campaigns precisely, and track individual improvement over time.',
     detail: 'Import your whole team by CSV in one pass, organized by department from the start. Target a campaign at a single department, a custom selection, or your entire organization, and track how each employee\'s click rate improves across rounds of training.',
   },
   {
     icon: Clock,
     title: 'Scheduled Campaigns',
+    Art: ScheduleArt,
     description: 'Queue a simulation for the exact date and time you want it to land, with no need to be online when it fires.',
     detail: 'Set a campaign to fire at a specific date and time and walk away. It sends automatically in the background, and you can cancel or reschedule it any time before it goes out.',
   },
   {
     icon: FileText,
     title: 'One-Click Compliance Reports',
+    Art: ReportArt,
     description: 'Export branded PDF and CSV reports for audits and leadership reviews, generated in seconds.',
     detail: 'Generate a PDF report carrying your own company logo, complete with department risk breakdowns and campaign totals, ready to hand to auditors or leadership. Need the raw numbers instead? Export the same data as CSV in one click.',
   },
 ];
 
 const steps = [
-  {
-    step: '01',
-    title: 'Add your team',
-    desc: 'Import your employee directory by CSV, organized by department.',
-    detail: 'Download the provided CSV template, fill in names, emails, and departments, and import the whole list in one step. You can always add or edit individual employees afterward from the Employee Directory.',
-  },
-  {
-    step: '02',
-    title: 'Launch a simulation',
-    desc: 'Pick a realistic template, choose your audience, and deploy instantly or on a schedule.',
-    detail: 'Walk through a short wizard: name the campaign, pick your audience (filterable by department), choose a template, and optionally select a custom sending profile so it goes out from your own company domain instead of a shared address.',
-  },
-  {
-    step: '03',
-    title: 'Review the results',
-    desc: 'Watch opens and clicks land in real time, then export a compliance-ready report.',
-    detail: 'Watch sent, opened, and clicked counts update live as recipients interact with the email. Drill into any single campaign for a per-recipient breakdown, then export a branded PDF or CSV report when you are ready to share results.',
-  },
+  { step: '01', title: 'Add your team', desc: 'Import your directory from a CSV in one go.', chips: ['CSV import', 'By department', 'Edit anytime'], Art: StepImport },
+  { step: '02', title: 'Launch a simulation', desc: 'Pick a lure, choose who gets it, send now or schedule.', chips: ['Template library', 'Target anyone', 'Your own domain'], Art: StepLaunch },
+  { step: '03', title: 'Review the results', desc: 'Watch clicks land live, then export a report.', chips: ['Live tracking', 'Per-person view', 'PDF & CSV'], Art: StepResults },
 ];
 
 const stats = [
-  { value: '1 in 3', label: 'employees click a simulated phishing email on their first attempt' },
-  { value: '<5 min', label: 'to launch a fully targeted campaign from template to send' },
-  { value: '90%+', label: 'reduction in click-through rates after a few rounds of training' },
+  { prefix: '', value: 1, suffix: ' in 3', label: 'employees click a simulated phishing email on their first attempt' },
+  { prefix: '<', value: 5, suffix: ' min', label: 'to launch a fully targeted campaign, from template to send' },
+  { prefix: '', value: 90, suffix: '%+', label: 'drop in click-through rates after a few rounds of training' },
 ];
 
-export default function LandingClient() {
-  const [expandedFeature, setExpandedFeature] = useState<number | null>(null);
-  const [expandedStep, setExpandedStep] = useState<number | null>(null);
+const navLinks = [
+  { href: '#features', label: 'Features' },
+  { href: '#how', label: 'How it works' },
+  { href: '/blog', label: 'Blog' },
+];
 
+function FlipCard({ f, i }: { f: (typeof features)[number]; i: number }) {
+  const [flipped, setFlipped] = useState(false);
+  const toggle = () => setFlipped((v) => !v);
   return (
-    <div className="min-h-screen bg-white text-slate-900 overflow-x-hidden">
-      {/* Nav */}
-      <header className="sticky top-0 z-40 backdrop-blur-md bg-white/80 border-b border-slate-100">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Image src="/workmate-shield-logo.png" alt="Workmate Shield" width={36} height={36} className="h-9 w-9 rounded-md" />
-            <span className="font-bold text-sm tracking-wider text-slate-900">
-              WORKMATE <span className="text-primary">SHIELD</span>
+    <Reveal delay={(i % 3) * 110} from="scale">
+      <div
+        role="button"
+        tabIndex={0}
+        aria-pressed={flipped}
+        aria-label={`${f.title}. Press to ${flipped ? 'close' : 'read'} details`}
+        onClick={toggle}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}
+        className="group relative h-[380px] cursor-pointer outline-none [perspective:1200px] focus-visible:ring-2 focus-visible:ring-primary/60 rounded-3xl"
+      >
+        <div
+          className="relative h-full w-full transition-transform duration-[800ms] ease-[cubic-bezier(.22,1,.36,1)] [transform-style:preserve-3d]"
+          style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
+        >
+          {/* Front */}
+          <div className="absolute inset-0 flex flex-col rounded-3xl border border-white/60 bg-white/70 p-3 shadow-[0_10px_40px_-12px_rgba(122,18,32,.25)] backdrop-blur-xl transition-shadow duration-500 group-hover:shadow-[0_20px_60px_-10px_rgba(225,29,72,.45)] [backface-visibility:hidden]">
+            <div className="h-44 shrink-0"><f.Art /></div>
+            <div className="flex flex-1 flex-col px-3 pb-2 pt-4">
+              <div className="mb-2 flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary"><f.icon className="h-4 w-4" /></span>
+                <h3 className="text-[15px] font-bold leading-tight text-slate-900">{f.title}</h3>
+              </div>
+              <p className="text-[13px] leading-relaxed text-slate-500">{f.description}</p>
+              <span className="mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                <RotateCw className="h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180" /> Tap to flip
+              </span>
+            </div>
+          </div>
+          {/* Back */}
+          <div className="absolute inset-0 flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-[#2a070d] via-[#4d0d16] to-[#7a1220] p-7 text-white shadow-[0_20px_60px_-10px_rgba(225,29,72,.55)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-rose-500/40 blur-3xl" />
+            <div className="relative">
+              <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/30 backdrop-blur"><f.icon className="h-5 w-5" /></span>
+              <h3 className="mb-3 text-lg font-bold leading-snug">{f.title}</h3>
+              <p className="text-[13px] leading-relaxed text-white/80">{f.detail}</p>
+            </div>
+            <span className="relative mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-rose-200">
+              <RotateCw className="h-3.5 w-3.5" /> Tap to flip back
             </span>
           </div>
-          <div className="flex items-center gap-5">
-            <Link href="/blog" className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors">
-              Blog
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+function StepsInfographic() {
+  const [ref, visible] = useInView<HTMLDivElement>(0.25);
+  return (
+    <div ref={ref} className="relative">
+      {/* connector line that draws itself */}
+      <div className="absolute left-[16.6%] right-[16.6%] top-[34px] hidden h-[3px] overflow-hidden rounded-full bg-primary/10 md:block">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-primary via-rose-500 to-primary"
+          style={{ width: visible ? '100%' : '0%', transition: 'width 2.4s cubic-bezier(.65,0,.35,1) .3s' }}
+        />
+      </div>
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
+        {steps.map((s, i) => (
+          <Reveal key={s.step} delay={i * 220} from="up">
+            <div className="relative flex flex-col items-center text-center">
+              <span className="relative z-10 flex h-[70px] w-[70px] items-center justify-center rounded-full bg-gradient-to-br from-primary to-rose-600 text-xl font-extrabold text-white shadow-[0_8px_30px_-4px_rgba(225,29,72,.6)] ring-8 ring-white">
+                <span className="absolute inset-0 rounded-full bg-primary/40" style={{ animation: visible ? `lp-pulse 2.4s ${i * 0.5}s ease-out infinite` : 'none' }} />
+                <span className="relative">{s.step}</span>
+              </span>
+              <div className="mt-6 w-full rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_10px_40px_-14px_rgba(122,18,32,.3)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_24px_60px_-12px_rgba(225,29,72,.4)]">
+                <div className="h-36 rounded-2xl bg-gradient-to-br from-rose-50 to-white"><s.Art active={visible} /></div>
+                <h3 className="mt-5 text-lg font-bold text-slate-900">{s.title}</h3>
+                <p className="mx-auto mt-1.5 max-w-[16rem] text-sm leading-relaxed text-slate-500">{s.desc}</p>
+                <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+                  {s.chips.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">
+                      <Check className="h-3 w-3" /> {c}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function LandingClient() {
+  const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [parallax, setParallax] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      setParallax(y);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? (y / max) * 100 : 0);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900 overflow-x-hidden scroll-smooth">
+      {/* scroll progress */}
+      <div className="fixed left-0 top-0 z-[60] h-[3px] bg-gradient-to-r from-primary via-rose-500 to-primary" style={{ width: `${progress}%` }} />
+
+      {/* Nav: floating glass bar */}
+      <header className="fixed inset-x-0 top-0 z-50 px-3 sm:px-6 pt-3 transition-all duration-500">
+        <div
+          className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl border px-3 sm:px-5 transition-all duration-500 ${
+            scrolled
+              ? 'h-[72px] border-white/70 bg-white/75 shadow-[0_10px_40px_-12px_rgba(122,18,32,.3)] backdrop-blur-2xl'
+              : 'h-[88px] border-transparent bg-white/30 backdrop-blur-md'
+          }`}
+        >
+          <Link href="/" className="flex items-center gap-3.5" aria-label="Workmate Shield home">
+            <Image
+              src="/workmate-shield-logo-lg.png"
+              alt="Workmate Shield"
+              width={160}
+              height={160}
+              priority
+              className={`rounded-full shadow-[0_6px_24px_-4px_rgba(122,18,32,.55)] ring-2 ring-white transition-all duration-500 ${scrolled ? 'h-[54px] w-[54px]' : 'h-[68px] w-[68px]'}`}
+            />
+            <span className="leading-tight">
+              <span className="block text-[17px] font-extrabold tracking-wide text-slate-900">
+                WORKMATE <span className="text-primary">SHIELD</span>
+              </span>
+              <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Security awareness platform</span>
+            </span>
+          </Link>
+
+          <nav className="hidden items-center gap-1 md:flex">
+            {navLinks.map((l) => (
+              <a key={l.label} href={l.href} className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-primary/5 hover:text-primary">
+                {l.label}
+              </a>
+            ))}
+            <Link href="/auth/login" className="ml-2 rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:text-primary">
+              Sign In
             </Link>
             <Link
-              href="/auth/login"
-              className="group relative overflow-hidden text-sm font-semibold px-4 py-2 rounded-lg bg-primary text-primary-foreground transition-transform hover:scale-105 active:scale-95"
+              href="/register"
+              className="group relative overflow-hidden rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30 transition-transform hover:scale-105 active:scale-95"
             >
-              <span className="relative z-10">Sign In</span>
-              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+              <span className="relative z-10">Get Started</span>
+              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
             </Link>
-          </div>
+          </nav>
+
+          <button
+            type="button"
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 hover:bg-primary/5 md:hidden"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
+
+        {menuOpen && (
+          <div className="mx-auto mt-2 max-w-6xl rounded-2xl border border-white/70 bg-white/90 p-3 shadow-2xl backdrop-blur-2xl md:hidden animate-[fadeInUp_0.25s_ease-out]">
+            {navLinks.map((l) => (
+              <a key={l.label} href={l.href} onClick={() => setMenuOpen(false)} className="block rounded-lg px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-primary/5">
+                {l.label}
+              </a>
+            ))}
+            <Link href="/auth/login" className="block rounded-lg px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-primary/5">Sign In</Link>
+            <Link href="/register" className="mt-1 block rounded-xl bg-primary px-4 py-3 text-center text-sm font-bold text-primary-foreground">Get Started</Link>
+          </div>
+        )}
       </header>
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-white">
         <DotGrid />
-        <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-primary/10 blur-3xl animate-[floatSlow_12s_ease-in-out_infinite]" />
+        <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-primary/10 blur-3xl animate-[floatSlow_12s_ease-in-out_infinite]" style={{ transform: `translateY(${parallax * 0.15}px)` }} />
         <div className="pointer-events-none absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-rose-300/20 blur-3xl animate-[floatSlow_15s_ease-in-out_infinite_1s]" />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-6 pt-20 pb-24 md:pt-28 md:pb-32 grid md:grid-cols-2 gap-14 items-center">
+        <div className="relative z-10 max-w-6xl mx-auto px-6 pt-40 pb-24 md:pt-48 md:pb-32 grid md:grid-cols-2 gap-14 items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/10 border border-primary/15 px-3 py-1 rounded-full mb-6 animate-[fadeInUp_0.6s_ease-out]">
               <Sparkles className="h-3.5 w-3.5" /> Security Awareness Platform
             </span>
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-6 text-slate-900 animate-[fadeInUp_0.7s_ease-out_0.1s_both]">
+            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6 text-slate-900 animate-[fadeInUp_0.7s_ease-out_0.1s_both]">
               Train your team to spot phishing{' '}
-              <span className="bg-gradient-to-r from-primary via-rose-500 to-primary bg-[length:200%_auto] bg-clip-text text-transparent animate-[shimmer_4s_linear_infinite]">
-                before attackers do.
-              </span>
+              <span className="text-brand-gradient">before attackers do.</span>
             </h1>
             <p className="text-lg text-slate-600 leading-relaxed mb-8 max-w-xl animate-[fadeInUp_0.7s_ease-out_0.2s_both]">
               Workmate Shield runs authorized, realistic phishing simulations across your organization,
@@ -131,7 +281,7 @@ export default function LandingClient() {
             <div className="flex flex-wrap items-center gap-4 animate-[fadeInUp_0.7s_ease-out_0.3s_both]">
               <Link
                 href="/register"
-                className="group relative overflow-hidden inline-flex items-center gap-2 text-sm font-bold px-6 py-3.5 rounded-lg bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform hover:scale-105 active:scale-95"
+                className="group relative overflow-hidden inline-flex items-center gap-2 text-sm font-bold px-7 py-4 rounded-xl bg-primary text-primary-foreground shadow-xl shadow-primary/30 transition-transform hover:scale-105 active:scale-95"
               >
                 <span className="relative z-10 flex items-center gap-2">
                   Get Started <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -144,10 +294,9 @@ export default function LandingClient() {
             </div>
           </div>
 
-          {/* Floating product mockup */}
-          <Reveal delay={150}>
+          <Reveal delay={150} from="right">
             <div className="relative mx-auto max-w-md md:max-w-none animate-[floatSlow_8s_ease-in-out_infinite]">
-              <div className="absolute -inset-4 bg-gradient-to-br from-primary/20 to-rose-400/10 rounded-3xl blur-2xl" />
+              <div className="absolute -inset-4 bg-gradient-to-br from-primary/25 to-rose-400/10 rounded-3xl blur-2xl" />
               <div className="relative rounded-2xl border border-slate-200 shadow-2xl shadow-primary/10 bg-white overflow-hidden rotate-2 hover:rotate-0 transition-transform duration-500">
                 <div className="flex items-center gap-1.5 px-4 py-2.5 bg-slate-50 border-b border-slate-100">
                   <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
@@ -155,238 +304,198 @@ export default function LandingClient() {
                   <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
                   <span className="ml-3 text-[11px] text-slate-400 font-medium">Inbox: Simulated Campaign</span>
                 </div>
-                <video
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className="w-full h-auto block"
-                  src="/videos/phishing-inbox.mp4"
-                />
+                <video autoPlay muted loop playsInline className="w-full h-auto block" src="/videos/phishing-inbox.mp4" />
               </div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* Threat is real */}
-      <section className="relative overflow-hidden bg-white border-y border-slate-100">
-        <DotGrid />
-        <div className="pointer-events-none absolute top-0 right-1/4 h-72 w-72 rounded-full bg-primary/10 blur-3xl animate-[floatSlow_14s_ease-in-out_infinite]" />
-        <div className="relative z-10 max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12 items-stretch">
-          <Reveal className="h-full">
-            <div className="relative h-full min-h-[320px] rounded-2xl overflow-hidden border border-slate-200 shadow-xl bg-black">
-              <video
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover opacity-90"
-                src="/videos/threat-terminal.mp4"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-              <div className="absolute bottom-4 left-4 flex items-center gap-2 text-white text-xs font-semibold bg-black/40 backdrop-blur-sm px-3 py-1.5 rounded-full">
-                <TriangleAlert className="h-3.5 w-3.5 text-rose-300" /> Live threat simulation
+      {/* The risk */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-white via-rose-50/40 to-white">
+        <div className="pointer-events-none absolute top-10 right-1/4 h-72 w-72 rounded-full bg-primary/10 blur-3xl animate-[floatSlow_14s_ease-in-out_infinite]" />
+        <div className="relative z-10 max-w-6xl mx-auto px-6 py-24 grid md:grid-cols-2 gap-14 items-center">
+          <Reveal from="left">
+            <div className="relative">
+              <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-primary/30 to-rose-400/10 blur-2xl" />
+              <div className="relative aspect-[4/3] rounded-3xl overflow-hidden border border-white/60 shadow-2xl bg-black">
+                <video autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover opacity-90" src="/videos/threat-terminal.mp4" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                <div className="absolute bottom-4 left-4 flex items-center gap-2 text-white text-xs font-semibold bg-white/15 border border-white/20 backdrop-blur-md px-3.5 py-2 rounded-full">
+                  <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75 animate-ping" /><span className="relative inline-flex h-2 w-2 rounded-full bg-rose-400" /></span>
+                  <TriangleAlert className="h-3.5 w-3.5 text-rose-300" /> Live threat simulation
+                </div>
               </div>
             </div>
           </Reveal>
-          <Reveal delay={100} className="h-full">
-            <div className="h-full flex flex-col justify-center">
-              <h2 className="text-3xl font-bold tracking-tight mb-4">The threat isn&apos;t hypothetical.</h2>
-              <p className="text-slate-600 leading-relaxed mb-8">
-                Phishing is still the number one way attackers get into an organization. One convincing
-                email is all it takes, and most teams only find out how exposed they are after it&apos;s
-                too late. Workmate Shield lets you find out first, safely.
+
+          <div>
+            <Reveal><span className="mb-4 inline-block text-xs font-bold uppercase tracking-[0.2em] text-primary">The risk</span></Reveal>
+            <SplitHeading text="One convincing email is all it takes." highlight={['all', 'it', 'takes.']} className="mb-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-5xl" />
+            <Reveal delay={150}>
+              <p className="mb-9 text-base leading-relaxed text-slate-600">
+                Phishing is still the way most attackers get in. Most teams only discover how exposed
+                they are after the damage is done. Workmate Shield lets you find out first, safely,
+                with simulated attacks your people can learn from.
               </p>
-              <div className="grid grid-cols-3 gap-4">
-                {stats.map((s) => (
-                  <div key={s.value}>
-                    <div className="text-2xl font-bold text-primary mb-1">{s.value}</div>
-                    <div className="text-xs text-slate-500 leading-snug">{s.label}</div>
+            </Reveal>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {stats.map((s, i) => (
+                <Reveal key={s.label} delay={250 + i * 120} from="scale">
+                  <div className="h-full rounded-2xl border border-white/70 bg-white/70 p-4 shadow-[0_10px_30px_-12px_rgba(122,18,32,.3)] backdrop-blur-xl">
+                    <div className="mb-1.5 text-3xl font-extrabold text-brand-gradient">
+                      <CountUp prefix={s.prefix} value={s.value} suffix={s.suffix} />
+                    </div>
+                    <div className="text-xs leading-snug text-slate-500">{s.label}</div>
                   </div>
-                ))}
-              </div>
+                </Reveal>
+              ))}
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       {/* Features */}
-      <section className="bg-white">
-        <div className="max-w-6xl mx-auto px-6 py-20">
-          <Reveal>
-            <div className="text-center max-w-2xl mx-auto mb-14">
-              <h2 className="text-3xl font-bold tracking-tight mb-3">Everything you need to run a real program</h2>
-              <p className="text-slate-500 text-sm">Not just an email blaster: a full phishing-awareness lifecycle from simulation to reporting.</p>
-            </div>
-          </Reveal>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((f, i) => (
-              <Reveal key={f.title} delay={i * 80}>
-                <div className="group bg-white border border-slate-200 rounded-xl p-6 h-full flex flex-col transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-primary/30">
-                  <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-                    <f.icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-bold text-sm mb-2">{f.title}</h3>
-                  <p className="text-xs text-slate-500 leading-relaxed mb-4">{f.description}</p>
-                  <button
-                    type="button"
-                    onClick={() => setExpandedFeature(i)}
-                    className="mt-auto self-start text-xs font-semibold text-primary hover:text-primary-hover inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    More <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-                  </button>
-                </div>
-              </Reveal>
-            ))}
+      <section id="features" className="relative scroll-mt-24 overflow-hidden bg-white">
+        <div className="pointer-events-none absolute left-0 top-40 h-96 w-96 rounded-full bg-primary/5 blur-3xl" />
+        <div className="relative max-w-6xl mx-auto px-6 py-24">
+          <div className="mx-auto mb-16 max-w-3xl text-center">
+            <Reveal><span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.18em] text-primary"><ShieldCheck className="h-3.5 w-3.5" /> Platform</span></Reveal>
+            <SplitHeading text="Everything you need to run a real program" highlight={['real', 'program']} className="mb-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-6xl" />
+            <Reveal delay={200}>
+              <p className="text-base text-slate-500 md:text-lg">Not just an email blaster. A complete awareness lifecycle, from the first simulation to the final report.</p>
+            </Reveal>
+            <Reveal delay={300}><div className="mx-auto mt-6 h-1.5 w-24 rounded-full bg-gradient-to-r from-primary to-rose-500" /></Reveal>
+          </div>
+          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((f, i) => <FlipCard key={f.title} f={f} i={i} />)}
           </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="max-w-6xl mx-auto px-6 py-20">
-        <Reveal>
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="text-3xl font-bold tracking-tight mb-3">Up and running in three steps</h2>
+      <section id="how" className="relative scroll-mt-24 overflow-hidden bg-gradient-to-b from-white via-rose-50/50 to-white">
+        <div className="pointer-events-none absolute right-0 top-20 h-96 w-96 rounded-full bg-rose-300/20 blur-3xl" />
+        <div className="relative max-w-6xl mx-auto px-6 py-24">
+          <div className="mx-auto mb-20 max-w-2xl text-center">
+            <Reveal><span className="mb-4 inline-block text-xs font-bold uppercase tracking-[0.2em] text-primary">How it works</span></Reveal>
+            <SplitHeading text="Up and running in three steps" highlight={['three', 'steps']} className="text-4xl font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-6xl" />
           </div>
-        </Reveal>
-        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="hidden md:block absolute top-6 left-[16.5%] right-[16.5%] h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
-          {steps.map((s, i) => (
-            <Reveal key={s.step} delay={i * 120}>
-              <div className="text-center md:text-left group">
-                <span className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 text-primary font-bold text-sm border border-primary/20 transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-110">
-                  {s.step}
-                </span>
-                <h3 className="font-bold text-base mt-4 mb-2">{s.title}</h3>
-                <p className="text-sm text-slate-500 leading-relaxed mb-3">{s.desc}</p>
-                <button
-                  type="button"
-                  onClick={() => setExpandedStep(i)}
-                  className="text-xs font-semibold text-primary hover:text-primary-hover inline-flex items-center gap-1 cursor-pointer"
-                >
-                  More <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-                </button>
-              </div>
-            </Reveal>
-          ))}
+          <StepsInfographic />
         </div>
       </section>
 
       {/* CTA */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#3a0a10] via-[#5c0f18] to-[#7a1220] text-white">
-        <DotGrid dotColor="rgba(255,255,255,0.4)" />
-        <Reveal className="relative z-10">
-          <div className="max-w-4xl mx-auto px-6 py-20 text-center">
-            <GraduationCap className="h-10 w-10 text-rose-200 mx-auto mb-4 animate-[floatSlow_4s_ease-in-out_infinite]" />
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-4">
-              Your people are your first line of defense. Make sure they&apos;re ready.
-            </h2>
-            <Link
-              href="/auth/login"
-              className="group relative overflow-hidden inline-flex items-center gap-2 text-sm font-bold px-6 py-3.5 rounded-lg bg-white text-[#7a1220] shadow-lg shadow-black/20 transition-transform hover:scale-105 active:scale-95 mt-4"
-            >
-              <span className="relative z-10 flex items-center gap-2">
-                Sign In to Console <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </span>
-              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-black/10 to-transparent" />
-            </Link>
+      <section className="px-4 pb-24 pt-8 sm:px-6">
+        <Reveal from="scale">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2a070d] via-[#5c0f18] to-[#9b1426] text-white shadow-[0_30px_80px_-20px_rgba(122,18,32,.7)]">
+            <DotGrid dotColor="rgba(255,255,255,0.35)" />
+            <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-rose-500/40 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -right-16 h-80 w-80 rounded-full bg-primary/60 blur-3xl" />
+            <div className="relative z-10 grid items-center gap-10 px-8 py-14 md:grid-cols-[1.4fr_1fr] md:px-14 md:py-16">
+              <div>
+                <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] backdrop-blur"><ShieldCheck className="h-3.5 w-3.5" /> Ready when you are</span>
+                <h2 className="mb-4 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl">
+                  Your people are your first line of defense. Make sure they&apos;re ready.
+                </h2>
+                <p className="max-w-lg text-sm leading-relaxed text-white/75">Launch your first simulation in minutes and see exactly where your team stands.</p>
+              </div>
+              <div className="flex flex-col gap-3 md:items-end">
+                <Link
+                  href="/register"
+                  className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-7 py-4 text-sm font-bold text-[#7a1220] shadow-xl shadow-black/30 transition-transform hover:scale-105 active:scale-95 md:w-auto"
+                >
+                  <span className="relative z-10 flex items-center gap-2">Get Started <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-black/10 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                </Link>
+                <Link href="/auth/login" className="inline-flex w-full items-center justify-center rounded-xl border border-white/30 bg-white/10 px-7 py-4 text-sm font-semibold backdrop-blur transition-colors hover:bg-white/20 md:w-auto">
+                  Sign In to Console
+                </Link>
+              </div>
+            </div>
           </div>
         </Reveal>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-100">
-        <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-          <span>© 2026 Workmate Shield. All rights reserved.</span>
-          <div className="flex items-center gap-4">
-            <Link href="/blog" className="hover:text-primary transition-colors">Blog</Link>
-            <Link href="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
+      <footer className="relative overflow-hidden bg-[#14040a] text-white">
+        <div className="pointer-events-none absolute -top-32 left-1/3 h-72 w-72 rounded-full bg-primary/30 blur-3xl" />
+        <div className="relative mx-auto max-w-6xl px-6 pt-16 pb-8">
+          <div className="grid gap-12 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+            <div>
+              <Link href="/" className="inline-flex items-center gap-3.5">
+                <Image src="/workmate-shield-logo-lg.png" alt="Workmate Shield" width={120} height={120} className="h-16 w-16 rounded-full ring-2 ring-white/20 shadow-[0_6px_30px_-4px_rgba(225,29,72,.6)]" />
+                <span className="text-lg font-extrabold tracking-wide">WORKMATE <span className="text-rose-400">SHIELD</span></span>
+              </Link>
+              <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">
+                Authorized phishing simulations, live click tracking and risk analytics that turn your people into your strongest defense.
+              </p>
+              <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/70">
+                <Lock className="h-3 w-3" /> Internal, authorized security-awareness use only
+              </p>
+            </div>
+            <div>
+              <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-white/50">Product</h4>
+              <ul className="space-y-3 text-sm text-white/75">
+                <li><a href="#features" className="transition-colors hover:text-rose-300">Features</a></li>
+                <li><a href="#how" className="transition-colors hover:text-rose-300">How it works</a></li>
+                <li><Link href="/blog" className="transition-colors hover:text-rose-300">Blog</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-white/50">Account</h4>
+              <ul className="space-y-3 text-sm text-white/75">
+                <li><Link href="/auth/login" className="transition-colors hover:text-rose-300">Sign In</Link></li>
+                <li><Link href="/register" className="transition-colors hover:text-rose-300">Get Started</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-white/50">Legal</h4>
+              <ul className="space-y-3 text-sm text-white/75">
+                <li><Link href="/privacy" className="transition-colors hover:text-rose-300">Privacy Policy</Link></li>
+              </ul>
+            </div>
           </div>
-          <span>Intelligence that shields.</span>
+          <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row">
+            <span>© 2026 Workmate Shield. All rights reserved.</span>
+            <span className="font-semibold tracking-wide text-white/60">Intelligence that shields.</span>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              Back to top <ArrowUp className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       </footer>
 
       <style jsx global>{`
-        @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(16px); }
-          to { opacity: 1; transform: translateY(0); }
+        html { scroll-behavior: smooth; }
+        .text-brand-gradient {
+          background: linear-gradient(90deg, #7a1220, #e11d48, #7a1220);
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          animation: shimmer 5s linear infinite;
         }
-        @keyframes floatSlow {
-          0%, 100% { transform: translateY(0) translateX(0); }
-          50% { transform: translateY(-14px) translateX(6px); }
-        }
-        @keyframes shimmer {
-          to { background-position: 200% center; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes floatSlow { 0%, 100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-14px) translateX(6px); } }
+        @keyframes shimmer { to { background-position: 200% center; } }
+        @keyframes lp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes lp-pulse { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.7); } }
+        @keyframes lp-slide-in { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+        @keyframes lp-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+        @keyframes lp-draw { from { stroke-dashoffset: 200; } to { stroke-dashoffset: 0; } }
+        @keyframes lp-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+        @keyframes lp-spin { to { transform: rotate(360deg); } }
+        @keyframes lp-dash { to { stroke-dashoffset: -18; } }
+        @keyframes lp-fly { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(8px, -8px); } }
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
       `}</style>
-
-      {expandedFeature !== null && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
-          onClick={() => setExpandedFeature(null)}
-        >
-          <div
-            className="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full p-7 animate-[fadeInUp_0.2s_ease-out]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setExpandedFeature(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <div className="h-11 w-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-4">
-              {(() => {
-                const Icon = features[expandedFeature].icon;
-                return <Icon className="h-5.5 w-5.5" />;
-              })()}
-            </div>
-            <h3 className="font-bold text-lg mb-3">{features[expandedFeature].title}</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">{features[expandedFeature].detail}</p>
-            <button
-              type="button"
-              onClick={() => setExpandedFeature(null)}
-              className="mt-6 w-full text-sm font-semibold px-4 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover transition-colors cursor-pointer"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
-
-      {expandedStep !== null && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
-          onClick={() => setExpandedStep(null)}
-        >
-          <div
-            className="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full p-7 animate-[fadeInUp_0.2s_ease-out]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setExpandedStep(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 cursor-pointer"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <span className="inline-flex items-center justify-center h-11 w-11 rounded-full bg-primary/10 text-primary font-bold text-sm border border-primary/20 mb-4">
-              {steps[expandedStep].step}
-            </span>
-            <h3 className="font-bold text-lg mb-3">{steps[expandedStep].title}</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">{steps[expandedStep].detail}</p>
-            <button
-              type="button"
-              onClick={() => setExpandedStep(null)}
-              className="mt-6 w-full text-sm font-semibold px-4 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover transition-colors cursor-pointer"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
