@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   MailWarning, Users, BarChart3, Clock, Lock,
-  ArrowRight, MousePointerClick, FileText, QrCode, MessageCircle, Smartphone, PhoneCall, Crosshair, Crown, Landmark, Copy, KeyRound, Paperclip, Share2, Mail, Sparkles, TriangleAlert, Menu, X, RotateCw, ShieldCheck, ArrowUp, Check,
+  ArrowRight, MousePointerClick, FileText, QrCode, Car, HeartPulse, Truck, GraduationCap, Cpu, MessageCircle, Smartphone, PhoneCall, Crosshair, Crown, Landmark, Copy, KeyRound, Paperclip, Share2, Mail, Sparkles, TriangleAlert, Menu, X, RotateCw, ShieldCheck, ArrowUp, Check,
 } from 'lucide-react';
 import { Reveal, SplitHeading, CountUp, useInView } from './reveal';
 import { DotGrid } from './dot-grid';
@@ -61,6 +61,15 @@ const features = [
   },
 ];
 
+
+const industries = [
+  { icon: Car, label: 'Automobile & Manufacturing' },
+  { icon: HeartPulse, label: 'Hospitals & Healthcare' },
+  { icon: Truck, label: 'Logistics & Transportation' },
+  { icon: Landmark, label: 'Banking, Financial Services & NBFCs' },
+  { icon: GraduationCap, label: 'Educational Institutions' },
+  { icon: Cpu, label: 'IT & IT-enabled Services' },
+];
 
 const reasons = [
   { title: 'See your real exposure', text: 'Know exactly which teams would click before a real attacker finds out for you.' },
@@ -316,6 +325,28 @@ export default function LandingClient() {
         </div>
       </section>
 
+      {/* Industries served */}
+      <section aria-label="Industries we serve" className="relative overflow-hidden border-y border-rose-100/70 bg-gradient-to-r from-rose-50/60 via-white to-rose-50/60 py-7">
+        <p className="mb-5 text-center text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Industries we serve</p>
+        <div className="relative [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
+          <div className="lp-marquee flex w-max items-center gap-4 hover:[animation-play-state:paused]">
+            {[...industries, ...industries, ...industries, ...industries].map((it, i) => (
+              <div
+                key={i}
+                aria-hidden={i >= industries.length}
+                className="lp-chip group flex items-center gap-3 rounded-full border border-white bg-white/80 py-2.5 pl-2.5 pr-6 shadow-[0_6px_24px_-10px_rgba(122,18,32,.35)] backdrop-blur transition-all duration-500 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-[0_10px_34px_-8px_rgba(225,29,72,.5)]"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary/10 to-rose-100 text-primary transition-all duration-500 group-hover:bg-primary group-hover:text-white group-hover:shadow-[0_0_18px_rgba(225,29,72,.6)]">
+                  <it.icon className="h-[18px] w-[18px]" />
+                </span>
+                <span className="whitespace-nowrap text-[13.5px] font-medium tracking-wide text-slate-700">{it.label}</span>
+                <span className="ml-2 h-1.5 w-1.5 rounded-full bg-primary/30" style={{ animation: `lp-glow 3.6s ${(i % industries.length) * 0.6}s ease-in-out infinite` }} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* The risk */}
       <section className="relative overflow-hidden bg-gradient-to-b from-white via-rose-50/40 to-white">
         <div className="pointer-events-none absolute top-10 right-1/4 h-72 w-72 rounded-full bg-primary/10 blur-3xl animate-[floatSlow_14s_ease-in-out_infinite]" />
@@ -559,6 +590,9 @@ export default function LandingClient() {
         @keyframes lp-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
         @keyframes lp-spin { to { transform: rotate(360deg); } }
         @keyframes lp-dash { to { stroke-dashoffset: -18; } }
+        .lp-marquee { animation: lp-marquee 48s linear infinite; }
+        @keyframes lp-marquee { from { transform: translateX(0); } to { transform: translateX(-25%); } }
+        @keyframes lp-glow { 0%, 100% { background: rgba(122,18,32,.25); box-shadow: 0 0 0 rgba(225,29,72,0); } 50% { background: #e11d48; box-shadow: 0 0 12px rgba(225,29,72,.9); } }
         @keyframes lp-fade { from { opacity: 0; } to { opacity: 1; } }
         @keyframes lp-modal-in { from { opacity: 0; transform: translateY(40px) scale(.92); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
         @keyframes lp-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
