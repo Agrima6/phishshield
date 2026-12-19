@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Reveal, SplitHeading, CountUp, useInView } from './reveal';
 import { DotGrid } from './dot-grid';
+import { LandingChat } from './landing-chat';
 import { THREATS, ThreatArt, ThreatModal, type Threat } from './threats';
 import {
   SimulationArt, TrackingArt, AnalyticsArt, DirectoryArt, ScheduleArt, ReportArt,
@@ -532,6 +533,8 @@ export default function LandingClient() {
           </div>
         </div>
       </footer>
+
+      <LandingChat />
 
       {openThreat && <ThreatModal threat={openThreat} onClose={() => setOpenThreat(null)} />}
 
