@@ -247,3 +247,128 @@ export function StepResults({ active }: { active: boolean }) {
     </svg>
   );
 }
+
+/* ---------------- Industry illustrations ---------------- */
+
+export function AutoArt() {
+  return (
+    <Panel>
+      <svg viewBox="0 0 220 120" className="w-full h-full drop-shadow-[0_0_18px_rgba(244,63,94,.5)]">
+        <line x1="10" y1="96" x2="210" y2="96" stroke={`${W}.35)`} strokeWidth="2" strokeDasharray="10 12" style={{ animation: 'lp-dash .6s linear infinite' }} />
+        <g style={{ animation: 'lp-float 2.4s ease-in-out infinite' }}>
+          <path d="M44 78 L52 56 Q56 48 66 48 H110 Q122 48 130 58 L146 70 Q164 72 166 80 V86 H44 Z" fill="#fff" />
+          <path d="M60 56 H84 V70 H54 Z M90 56 H112 Q118 56 124 64 L128 70 H90 Z" fill="#fecdd3" />
+          {[70, 140].map((cx) => (
+            <g key={cx} style={{ transformOrigin: `${cx}px 86px`, animation: 'lp-spin 1s linear infinite' }}>
+              <circle cx={cx} cy="86" r="11" fill="#1a0509" stroke="#fff" strokeWidth="2" />
+              <path d={`M${cx - 7} 86 H${cx + 7} M${cx} 79 V93`} stroke="#fb7185" strokeWidth="2" />
+            </g>
+          ))}
+        </g>
+        <g transform="translate(184 26)" style={{ transformOrigin: '184px 26px', animation: 'lp-spin 8s linear infinite' }}>
+          <circle r="11" fill="none" stroke="#fb7185" strokeWidth="5" strokeDasharray="5 4" />
+          <circle r="5" fill="#fff" />
+        </g>
+      </svg>
+    </Panel>
+  );
+}
+
+export function HealthArt() {
+  return (
+    <Panel>
+      <svg viewBox="0 0 220 120" className="w-full h-full drop-shadow-[0_0_18px_rgba(244,63,94,.55)]">
+        <path d="M10 70 H62 L74 38 L92 98 L108 52 L118 70 H210" fill="none" stroke={`${W}.2)`} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M10 70 H62 L74 38 L92 98 L108 52 L118 70 H210" fill="none" stroke="#fb7185" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="60 340" style={{ animation: 'lp-ecg 2.4s linear infinite' }} />
+        <g style={{ transformOrigin: '176px 30px', animation: 'lp-beat 1.2s ease-in-out infinite' }}>
+          <path d="M176 44 C 156 30, 160 16, 170 18 C 174 19, 176 23, 176 23 C 176 23, 178 19, 182 18 C 192 16, 196 30, 176 44Z" fill="#e11d48" />
+        </g>
+        <g transform="translate(34 18)"><rect width="22" height="22" rx="6" fill="#fff" /><path d="M11 5 v12 M5 11 h12" stroke="#e11d48" strokeWidth="3.4" strokeLinecap="round" /></g>
+      </svg>
+    </Panel>
+  );
+}
+
+export function LogisticsArt() {
+  return (
+    <Panel>
+      <svg viewBox="0 0 220 120" className="w-full h-full drop-shadow-[0_0_18px_rgba(244,63,94,.5)]">
+        <line x1="0" y1="96" x2="220" y2="96" stroke={`${W}.35)`} strokeWidth="2" strokeDasharray="10 12" style={{ animation: 'lp-dash .7s linear infinite' }} />
+        <g style={{ animation: 'lp-drive 4.5s ease-in-out infinite alternate' }}>
+          <rect x="40" y="50" width="76" height="40" rx="5" fill="#fff" />
+          <path d="M116 60 H138 L152 74 V90 H116 Z" fill="#fecdd3" />
+          <rect x="48" y="58" width="28" height="8" rx="2" fill="#e11d48" />
+          <text x="62" y="80" textAnchor="middle" fontSize="9" fontWeight="800" fill="#7a1220">PARCEL</text>
+          {[64, 134].map((cx) => (
+            <g key={cx} style={{ transformOrigin: `${cx}px 92px`, animation: 'lp-spin .9s linear infinite' }}>
+              <circle cx={cx} cy="92" r="9" fill="#1a0509" stroke="#fff" strokeWidth="2" /><path d={`M${cx - 6} 92 H${cx + 6}`} stroke="#fb7185" strokeWidth="2" />
+            </g>
+          ))}
+        </g>
+        <g style={{ animation: 'lp-float 2.2s ease-in-out infinite' }}>
+          <path d="M184 14 a12 12 0 0 1 12 12 c0 9 -12 20 -12 20 s-12 -11 -12 -20 a12 12 0 0 1 12 -12z" fill="#e11d48" /><circle cx="184" cy="26" r="4.5" fill="#fff" />
+        </g>
+      </svg>
+    </Panel>
+  );
+}
+
+export function BankArt() {
+  return (
+    <Panel>
+      <svg viewBox="0 0 220 120" className="w-full h-full drop-shadow-[0_0_18px_rgba(244,63,94,.5)]">
+        <path d="M60 46 L110 18 L160 46 Z" fill="#fff" />
+        <rect x="56" y="46" width="108" height="7" rx="2" fill="#fecdd3" />
+        {[70, 92, 114, 136].map((x, i) => (
+          <rect key={x} x={x} y="58" width="12" height="36" rx="3" fill="#fff" style={{ transformOrigin: `${x + 6}px 94px`, animation: `lp-grow .8s ${0.1 + i * 0.12}s both cubic-bezier(.22,1,.36,1)` }} />
+        ))}
+        <rect x="52" y="96" width="116" height="8" rx="3" fill="#fff" />
+        <g style={{ animation: 'lp-coin 2.6s ease-in-out infinite' }}><circle cx="188" cy="30" r="13" fill="#fbbf24" /><text x="188" y="35" textAnchor="middle" fontSize="14" fontWeight="800" fill="#7c2d12">₹</text></g>
+        <g style={{ animation: 'lp-pop .6s .6s both cubic-bezier(.34,1.56,.64,1)' }}><circle cx="34" cy="40" r="12" fill="#e11d48" /><path d="M28 40 l4 4 l8 -9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></g>
+      </svg>
+    </Panel>
+  );
+}
+
+export function EduArt() {
+  return (
+    <Panel>
+      <svg viewBox="0 0 220 120" className="w-full h-full drop-shadow-[0_0_18px_rgba(244,63,94,.5)]">
+        <g style={{ animation: 'lp-float 2.8s ease-in-out infinite' }}>
+          <path d="M110 22 L168 46 L110 70 L52 46 Z" fill="#fff" />
+          <path d="M78 58 V76 Q110 94 142 76 V58 L110 70 Z" fill="#fecdd3" />
+          <line x1="168" y1="46" x2="168" y2="72" stroke="#fb7185" strokeWidth="2.5" />
+          <circle cx="168" cy="76" r="4" fill="#e11d48" />
+        </g>
+        <g style={{ animation: 'lp-pop .6s .3s both cubic-bezier(.34,1.56,.64,1)' }}>
+          <rect x="30" y="76" width="44" height="30" rx="4" fill="#e11d48" /><rect x="34" y="80" width="36" height="4" rx="2" fill="#fff" opacity=".8" /><rect x="34" y="88" width="26" height="4" rx="2" fill="#fff" opacity=".5" />
+        </g>
+        {[[188, 28], [196, 48], [30, 28]].map(([x, y], i) => (
+          <path key={i} d={`M${x} ${y - 6} L${x + 2} ${y - 2} L${x + 6} ${y} L${x + 2} ${y + 2} L${x} ${y + 6} L${x - 2} ${y + 2} L${x - 6} ${y} L${x - 2} ${y - 2}Z`} fill="#fff" style={{ animation: `lp-pulse 2.2s ${i * 0.5}s ease-out infinite`, transformOrigin: `${x}px ${y}px` }} />
+        ))}
+      </svg>
+    </Panel>
+  );
+}
+
+export function ITArt() {
+  return (
+    <Panel>
+      <svg viewBox="0 0 220 120" className="w-full h-full drop-shadow-[0_0_18px_rgba(244,63,94,.5)]">
+        <rect x="24" y="16" width="130" height="88" rx="9" fill="#14040a" stroke={`${W}.45)`} />
+        <circle cx="38" cy="28" r="3" fill="#fb7185" /><circle cx="48" cy="28" r="3" fill="#fbbf24" /><circle cx="58" cy="28" r="3" fill="#4ade80" />
+        {[[38, 46, 70], [48, 58, 54], [48, 70, 82], [38, 82, 40]].map(([x, y, w], i) => (
+          <rect key={i} x={x} y={y} width={w} height="6" rx="3" fill={i % 2 ? '#fb7185' : '#fff'} opacity={i % 2 ? 0.9 : 0.6} style={{ transformOrigin: `${x}px ${y}px`, animation: `lp-type .9s ${0.2 + i * 0.35}s both ease-out` }} />
+        ))}
+        <rect x="80" y="82" width="6" height="8" fill="#fff" style={{ animation: 'lp-blink 1s steps(1) infinite' }} />
+        {[24, 52, 80].map((y, i) => (
+          <g key={y} style={{ animation: `lp-slide-in .6s ${0.3 + i * 0.2}s both` }}>
+            <rect x="168" y={y} width="34" height="22" rx="5" fill={`${W}.12)`} stroke={`${W}.4)`} />
+            <circle cx="176" cy={y + 11} r="2.6" fill={i === 1 ? '#fb7185' : '#4ade80'} style={{ animation: `lp-blink ${1.4 + i * 0.4}s steps(1) infinite` }} />
+            <rect x="184" y={y + 9} width="12" height="4" rx="2" fill="#fff" opacity=".55" />
+          </g>
+        ))}
+      </svg>
+    </Panel>
+  );
+}

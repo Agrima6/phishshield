@@ -14,6 +14,7 @@ import { THREATS, ThreatArt, ThreatModal, type Threat } from './threats';
 import {
   SimulationArt, TrackingArt, AnalyticsArt, DirectoryArt, ScheduleArt, ReportArt,
   StepImport, StepLaunch, StepResults,
+  AutoArt, HealthArt, LogisticsArt, BankArt, EduArt, ITArt,
 } from './illustrations';
 
 const features = [
@@ -63,12 +64,42 @@ const features = [
 
 
 const industries = [
-  { icon: Car, label: 'Automobile & Manufacturing' },
-  { icon: HeartPulse, label: 'Hospitals & Healthcare' },
-  { icon: Truck, label: 'Logistics & Transportation' },
-  { icon: Landmark, label: 'Banking, Financial Services & NBFCs' },
-  { icon: GraduationCap, label: 'Educational Institutions' },
-  { icon: Cpu, label: 'IT & IT-enabled Services' },
+  {
+    icon: Car, Art: AutoArt, label: 'Automobile & Manufacturing',
+    blurb: 'Plants, dealers and suppliers connected by email and shared portals.',
+    risks: 'Fake supplier invoices, spoofed vendor bank-detail changes, and "revised shift roster" QR codes on the shop floor.',
+    helps: ['Test finance and procurement teams against invoice fraud', 'Reach shop-floor staff by QR code and WhatsApp', 'Track risk plant by plant and department by department'],
+  },
+  {
+    icon: HeartPulse, Art: HealthArt, label: 'Hospitals & Healthcare',
+    blurb: 'Patient data and busy staff make clinical teams a favourite target.',
+    risks: 'Fake lab results, appointment and insurance lures, and urgent "records request" emails aimed at front-desk and admin staff.',
+    helps: ['Healthcare-themed QR and email templates ready to use', 'Short, friendly lessons for staff with no time to spare', 'Reports that support your compliance reviews'],
+  },
+  {
+    icon: Truck, Art: LogisticsArt, label: 'Logistics & Transportation',
+    blurb: 'Dispatch, drivers and partners all communicate on the move.',
+    risks: 'Fake delivery notices, tracking links, customs and freight-payment requests, sent to dispatchers and drivers\' phones.',
+    helps: ['Delivery and shipment lures built for your workflow', 'Test drivers and depots on WhatsApp and QR', 'See which branches and teams need coaching'],
+  },
+  {
+    icon: Landmark, Art: BankArt, label: 'Banking, Financial Services & NBFCs',
+    blurb: 'Money moves quickly here, and so do the people trying to divert it.',
+    risks: 'Spoofed executives asking for urgent payments, KYC and OTP scams, and credential pages cloned from your own login.',
+    helps: ['Simulate executive and payment-fraud scenarios safely', 'Prove awareness training to auditors with one-click reports', 'Spot repeat clickers early, before it costs you'],
+  },
+  {
+    icon: GraduationCap, Art: EduArt, label: 'Educational Institutions',
+    blurb: 'Open networks, many users and constant notices from the administration.',
+    risks: 'Fake hall tickets, fee and scholarship notices, and "results" QR codes aimed at faculty, staff and students.',
+    helps: ['Education-themed QR templates, such as the hall-ticket lure', 'Train faculty and admin teams department by department', 'Simple awareness pages that teach without scaring'],
+  },
+  {
+    icon: Cpu, Art: ITArt, label: 'IT & IT-enabled Services',
+    blurb: 'You hold the keys to your clients\' systems, which makes you a prize.',
+    risks: 'Fake password resets, shared-document sign-ins, and spear phishing built from public profiles to reach admins and developers.',
+    helps: ['Credential-page simulations that record only the click', 'Targeted tests for admins, developers and support desks', 'Live vigilance score to show clients you take security seriously'],
+  },
 ];
 
 const reasons = [
@@ -139,6 +170,61 @@ function FlipCard({ f, i }: { f: (typeof features)[number]; i: number }) {
             <span className="relative mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-rose-200">
               <RotateCw className="h-3.5 w-3.5" /> Tap to flip back
             </span>
+          </div>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+function IndustryCard({ it, i }: { it: (typeof industries)[number]; i: number }) {
+  const [flipped, setFlipped] = useState(false);
+  const toggle = () => setFlipped((v) => !v);
+  return (
+    <Reveal delay={(i % 3) * 110} from="scale">
+      <div
+        role="button"
+        tabIndex={0}
+        aria-pressed={flipped}
+        aria-label={`${it.label}. Press to ${flipped ? 'close' : 'read'} details`}
+        onClick={toggle}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}
+        className="group relative h-[360px] cursor-pointer outline-none [perspective:1200px] focus-visible:ring-2 focus-visible:ring-primary/60 rounded-3xl"
+      >
+        <div
+          className="relative h-full w-full transition-transform duration-[800ms] ease-[cubic-bezier(.22,1,.36,1)] [transform-style:preserve-3d]"
+          style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
+        >
+          <div className="absolute inset-0 flex flex-col rounded-3xl border border-white/60 bg-white/70 p-3 shadow-[0_10px_40px_-12px_rgba(122,18,32,.25)] backdrop-blur-xl transition-shadow duration-500 group-hover:shadow-[0_20px_60px_-10px_rgba(225,29,72,.45)] [backface-visibility:hidden]">
+            <div className="h-44 shrink-0"><it.Art /></div>
+            <div className="flex flex-1 flex-col px-3 pb-2 pt-4">
+              <div className="mb-2 flex items-center gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><it.icon className="h-4 w-4" /></span>
+                <h3 className="text-[15px] font-semibold leading-tight text-slate-900">{it.label}</h3>
+              </div>
+              <p className="text-[13px] leading-relaxed text-slate-500">{it.blurb}</p>
+              <span className="mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                <RotateCw className="h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180" /> Tap to flip
+              </span>
+            </div>
+          </div>
+          <div className="absolute inset-0 flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-[#2a070d] via-[#4d0d16] to-[#7a1220] p-6 text-white shadow-[0_20px_60px_-10px_rgba(225,29,72,.55)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-rose-500/40 blur-3xl" />
+            <div className="relative">
+              <div className="mb-3 flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/30 backdrop-blur"><it.icon className="h-[18px] w-[18px]" /></span>
+                <h3 className="text-[15px] font-semibold leading-snug">{it.label}</h3>
+              </div>
+              <p className="mb-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-rose-200">What attackers send</p>
+              <p className="mb-3 text-[12.5px] leading-relaxed text-white/80">{it.risks}</p>
+              <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-rose-200">How we help</p>
+              <ul className="space-y-1.5">
+                {it.helps.map((h) => (
+                  <li key={h} className="flex gap-2 text-[12.5px] leading-snug text-white/90"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" /> {h}</li>
+                ))}
+              </ul>
+            </div>
+            <span className="relative mt-auto inline-flex items-center gap-1.5 pt-2 text-xs font-semibold text-rose-200"><RotateCw className="h-3.5 w-3.5" /> Tap to flip back</span>
           </div>
         </div>
       </div>
@@ -326,23 +412,17 @@ export default function LandingClient() {
       </section>
 
       {/* Industries served */}
-      <section aria-label="Industries we serve" className="relative overflow-hidden border-y border-rose-100/70 bg-gradient-to-r from-rose-50/60 via-white to-rose-50/60 py-7">
-        <p className="mb-5 text-center text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Industries we serve</p>
-        <div className="relative [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
-          <div className="lp-marquee flex w-max items-center gap-4 hover:[animation-play-state:paused]">
-            {[...industries, ...industries, ...industries, ...industries].map((it, i) => (
-              <div
-                key={i}
-                aria-hidden={i >= industries.length}
-                className="lp-chip group flex items-center gap-3 rounded-full border border-white bg-white/80 py-2.5 pl-2.5 pr-6 shadow-[0_6px_24px_-10px_rgba(122,18,32,.35)] backdrop-blur transition-all duration-500 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-[0_10px_34px_-8px_rgba(225,29,72,.5)]"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary/10 to-rose-100 text-primary transition-all duration-500 group-hover:bg-primary group-hover:text-white group-hover:shadow-[0_0_18px_rgba(225,29,72,.6)]">
-                  <it.icon className="h-[18px] w-[18px]" />
-                </span>
-                <span className="whitespace-nowrap text-[13.5px] font-medium tracking-wide text-slate-700">{it.label}</span>
-                <span className="ml-2 h-1.5 w-1.5 rounded-full bg-primary/30" style={{ animation: `lp-glow 3.6s ${(i % industries.length) * 0.6}s ease-in-out infinite` }} />
-              </div>
-            ))}
+      <section id="industries" className="relative scroll-mt-24 overflow-hidden bg-gradient-to-b from-white via-rose-50/40 to-white">
+        <div className="pointer-events-none absolute -left-20 top-10 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-rose-300/20 blur-3xl" />
+        <div className="relative max-w-6xl mx-auto px-6 py-14">
+          <div className="mx-auto mb-10 max-w-3xl text-center">
+            <Reveal><span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary"><Landmark className="h-4 w-4" /> Industries we serve</span></Reveal>
+            <SplitHeading text="Built for the way your industry actually gets attacked" highlight={['your', 'industry']} className="mb-4 text-3xl font-semibold leading-[1.2] tracking-tight text-slate-900 md:text-4xl" />
+            <Reveal delay={200}><p className="text-base text-slate-500">Every sector faces different lures. Tap a card to see what attackers send and how Workmate Shield prepares your team.</p></Reveal>
+          </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {industries.map((it, i) => <IndustryCard key={it.label} it={it} i={i} />)}
           </div>
         </div>
       </section>
@@ -590,9 +670,11 @@ export default function LandingClient() {
         @keyframes lp-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
         @keyframes lp-spin { to { transform: rotate(360deg); } }
         @keyframes lp-dash { to { stroke-dashoffset: -18; } }
-        .lp-marquee { animation: lp-marquee 48s linear infinite; }
-        @keyframes lp-marquee { from { transform: translateX(0); } to { transform: translateX(-25%); } }
-        @keyframes lp-glow { 0%, 100% { background: rgba(122,18,32,.25); box-shadow: 0 0 0 rgba(225,29,72,0); } 50% { background: #e11d48; box-shadow: 0 0 12px rgba(225,29,72,.9); } }
+        @keyframes lp-drive { from { transform: translateX(-14px); } to { transform: translateX(22px); } }
+        @keyframes lp-ecg { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+        @keyframes lp-beat { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.25); } 40% { transform: scale(1); } }
+        @keyframes lp-coin { 0%, 100% { transform: translateY(0) rotateY(0); } 50% { transform: translateY(-6px) rotateY(180deg); } }
+        @keyframes lp-type { from { transform: scaleX(0); } to { transform: scaleX(1); } }
         @keyframes lp-fade { from { opacity: 0; } to { opacity: 1; } }
         @keyframes lp-modal-in { from { opacity: 0; transform: translateY(40px) scale(.92); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
         @keyframes lp-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
