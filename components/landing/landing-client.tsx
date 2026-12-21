@@ -415,10 +415,10 @@ export default function LandingClient() {
       <section id="industries" className="relative scroll-mt-24 overflow-hidden bg-gradient-to-b from-white via-rose-50/40 to-white">
         <div className="pointer-events-none absolute -left-20 top-10 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
         <div className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-rose-300/20 blur-3xl" />
-        <div className="relative max-w-6xl mx-auto px-6 py-14">
-          <div className="mx-auto mb-10 max-w-3xl text-center">
-            <Reveal><span className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary"><Landmark className="h-4 w-4" /> Industries we serve</span></Reveal>
-            <SplitHeading text="Built for the way your industry actually gets attacked" highlight={['your', 'industry']} className="mb-4 text-3xl font-semibold leading-[1.2] tracking-tight text-slate-900 md:text-4xl" />
+        <div className="relative max-w-6xl mx-auto px-6 py-8">
+          <div className="mx-auto mb-7 max-w-4xl text-center">
+            <Reveal><span className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/10 px-4 py-1.5 text-sm font-bold uppercase tracking-[0.18em] text-primary"><Landmark className="h-4 w-4" /> Industries we serve</span></Reveal>
+            <SplitHeading text="Built for the way your industry gets attacked" highlight={['your', 'industry']} className="mb-3 text-2xl font-semibold leading-[1.2] tracking-tight text-slate-900 sm:text-3xl md:whitespace-nowrap md:text-4xl" />
             <Reveal delay={200}><p className="text-base text-slate-500">Every sector faces different lures. Tap a card to see what attackers send and how Workmate Shield prepares your team.</p></Reveal>
           </div>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
